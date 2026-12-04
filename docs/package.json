@@ -9,7 +9,7 @@
     "up": "npx npm-check-updates --interactive --format group"
   },
   "dependencies": {
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "@astrojs/starlight": "^0.43.2"
   },
   "overrides": {
