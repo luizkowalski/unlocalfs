@@ -3,6 +3,6 @@ import AppKit
 extension NSApplication {
     func bringToFront() {
         setActivationPolicy(.regular)
-        activate()
+        activate(ignoringOtherApps: true)
     }
 }
