@@ -158,7 +158,7 @@ struct ConnectionEditor: View {
                     ForEach(Self.cacheLimits, id: \.self) { Text($0, format: .byteCount(style: .file)).tag($0) }
                 }
                 Picker("Keep free on disk", selection: $viewModel.connection.minimumFreeSpace) {
-                    Text("Off").tag(Int64(0))
+                    Text("Not set").tag(Int64(0))
                     ForEach(Self.freeSpaces, id: \.self) { Text($0, format: .byteCount(style: .file)).tag($0) }
                 }
             } header: {

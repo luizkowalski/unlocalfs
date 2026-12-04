@@ -27,17 +27,6 @@
         }
       }
     },
-    "“%@” is not connected" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” não está conectada"
-          }
-        }
-      }
-    },
     "“%@” is still uploading files." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -51,23 +40,6 @@
     },
     "%@" : {
 
-    },
-    "%@ %@" : {
-      "comment" : "Menu bar menu: drive name followed by a lock symbol for encrypted drives",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        }
-      }
     },
     "%@ of %@" : {
       "localizations" : {
@@ -552,6 +524,17 @@
         }
       }
     },
+    "Connect to use files in Finder" : {
+      "comment" : "Title of the detail view of a disconnected drive",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecte para usar os arquivos no Finder"
+          }
+        }
+      }
+    },
     "Connect when UnlocalFS opens" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1028,7 +1011,7 @@
         }
       }
     },
-    "Finder Extension" : {
+    "Finder extension" : {
       "comment" : "Settings row title for the Finder Sync extension",
       "localizations" : {
         "pt-BR" : {
@@ -1199,18 +1182,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manter conectada"
-          }
-        }
-      }
-    },
-    "Keep free" : {
-      "comment" : "Label: minimum free disk space to keep (verb phrase)",
-      "extractionState" : "stale",
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Manter livre"
           }
         }
       }
@@ -1536,6 +1507,17 @@
         }
       }
     },
+    "Open at login" : {
+      "comment" : "Settings toggle: opens UnlocalFS when you log in",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar sessão"
+          }
+        }
+      }
+    },
     "Open in Finder" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1554,16 +1536,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir UnlocalFS"
-          }
-        }
-      }
-    },
-    "Opens in Finder at **%@**." : {
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre no Finder em **%@**."
           }
         }
       }
@@ -2022,7 +1994,7 @@
         }
       }
     },
-    "Show in Menu Bar" : {
+    "Show in menu bar" : {
       "comment" : "Settings toggle: shows the UnlocalFS icon in the menu bar",
       "localizations" : {
         "pt-BR" : {
@@ -2230,6 +2202,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Testar conexão"
+          }
+        }
+      }
+    },
+    "The drive opens at **%@**." : {
+      "comment" : "Description of the detail view of a disconnected drive. %@ is the folder where the drive opens in Finder",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A unidade abre em **%@**."
           }
         }
       }
@@ -2444,6 +2427,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ativar…"
+          }
+        }
+      }
+    },
+    "UnlocalFS Help" : {
+      "comment" : "Help menu item: opens the UnlocalFS user guide website",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajuda do UnlocalFS"
           }
         }
       }

@@ -131,7 +131,8 @@ private struct DayCell: View {
         let isFuture = date > .now
         Text(date, format: .dateTime.day())
             .font(.callout.weight(isToday ? .bold : .regular))
-            .foregroundStyle(isEnd ? AnyShapeStyle(.white) : isFuture ? AnyShapeStyle(.tertiary) : isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+            .foregroundStyle(isEnd ? AnyShapeStyle(Color(nsColor: .alternateSelectedControlTextColor)) : isFuture ? AnyShapeStyle(.tertiary) : isToday ? AnyShapeStyle(.tint) :
+                AnyShapeStyle(.primary))
             .frame(width: 30, height: 26)
             .background {
                 ZStack {

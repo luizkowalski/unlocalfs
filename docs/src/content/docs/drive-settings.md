@@ -11,7 +11,7 @@ Open a connection’s **Settings** tab. You can edit a drive while it is disconn
 | --- | --- | --- |
 | Read-only | Off | Blocks apps from creating, changing, or deleting files through this drive. Use read-only storage credentials too when access must be restricted at the provider. |
 | Use upload time as file date | Off | Shown only for Amazon S3 and S3-compatible drives. Folders open faster, because the drive does not ask the server for the date of each file. Files show when they were uploaded, not when they were last changed. A saved file’s date changes when its upload finishes. Always on for read-only drives. |
-| Connect when UnlocalFS opens | Off | Connects this drive when UnlocalFS opens. Use **Open at Login** in **UnlocalFS → Settings** or the menu bar to launch the app at login. |
+| Connect when UnlocalFS opens | Off | Connects this drive when UnlocalFS opens. Use **Open at login** in **UnlocalFS → Settings**, or **Open at Login** in the menu bar, to launch the app at login. |
 
 ## Encryption
 
@@ -53,7 +53,7 @@ Files you open are cached in `~/Library/Application Support/UnlocalFS/cache`.
 | Setting | Default | Choices |
 | --- | --- | --- |
 | Cache limit | 1 GB | 128 MB, 512 MB, 1 GB, 5 GB, 10 GB, 50 GB |
-| Keep free on disk | Off | Off, 1 GB, 5 GB, 10 GB, 20 GB |
+| Keep free on disk | Not set | Not set, 1 GB, 5 GB, 10 GB, 20 GB |
 
 **Cache limit** sets the target maximum size for this drive’s cache. Increase it if you often reopen large files and have disk space available. Files you have not opened for the longest time are removed first.
 

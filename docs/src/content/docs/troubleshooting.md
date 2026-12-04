@@ -76,7 +76,7 @@ Avoid editing the same file through two drives at once: one save can overwrite t
 
 ## Finder badges or menu items are missing
 
-- Open **UnlocalFS → Settings**. If **Finder Extension** shows **Turn On…**, click it and turn on the UnlocalFS extension.
+- Open **UnlocalFS → Settings**. If **Finder extension** shows **Turn On…**, click it and turn on the UnlocalFS extension.
 - UnlocalFS must run. Badges and menu items go away when you quit it.
 - The share and duplicate items show only for files, not folders, and only when all selected files are on one drive that supports them. **Show Versions…** and **Show Recently Deleted…** show for one file or one folder on an S3 drive.
 - If you have more than one copy of UnlocalFS on your Mac, macOS can load the extension from an old copy. Remove the old copies and turn on the extension again.
@@ -87,7 +87,7 @@ The window shows the server's error. An `AccessDenied` error means that the driv
 
 ## Copy Share Link is missing
 
-Turn on the Finder extension: open **UnlocalFS → Settings** and click **Turn On…** next to **Finder Extension**. Links require a connected, unencrypted S3 drive and an uploaded file. SFTP drives do not support links.
+Turn on the Finder extension: open **UnlocalFS → Settings** and click **Turn On…** next to **Finder extension**. Links require a connected, unencrypted S3 drive and an uploaded file. SFTP drives do not support links.
 
 ## Finder adds .DS_Store files
 
