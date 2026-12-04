@@ -9,9 +9,9 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Toggle("Open at Login", isOn: Binding(get: { model.opensAtLogin }, set: { model.setOpensAtLogin($0) }))
+            Toggle("Open at login", isOn: Binding(get: { model.opensAtLogin }, set: { model.setOpensAtLogin($0) }))
             Toggle(isOn: $showsMenuBarExtra) {
-                Text("Show in Menu Bar")
+                Text("Show in menu bar")
                 Text("When the menu bar icon is off, UnlocalFS stays in the Dock after you close its window.")
             }
             LabeledContent {
@@ -21,7 +21,7 @@ struct SettingsView: View {
                     Button("Turn On…") { FIFinderSyncController.showExtensionManagementInterface() }
                 }
             } label: {
-                Text("Finder Extension")
+                Text("Finder extension")
                 Text("Shows upload status in Finder and adds Copy Share Link and Duplicate on Server to its right-click menu.")
                 if !finderExtensionEnabled {
                     Text("While it is off, you cannot copy share links, duplicate files on the server, or show versions from Finder.")

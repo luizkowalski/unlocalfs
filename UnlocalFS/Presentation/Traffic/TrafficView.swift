@@ -134,21 +134,23 @@ private struct TrafficChart: View {
                 let opacity = viewModel.highlights(bar) ? 1 : 0.3
                 BarMark(x: .value("Date", bar.interval.start, unit: viewModel.unit), y: .value("Upload", bar.traffic.upload))
                     .foregroundStyle(Direction.upload.color.opacity(opacity))
-                BarMark(x: .value("Date", bar.interval.start, unit: viewModel.unit), y: .value("Download", bar.traffic.download))
+                BarMark(x: .value("Date", bar.interval.start, unit: viewModel.unit), y: .value("Download", -bar.traffic.download))
                     .foregroundStyle(Direction.download.color.opacity(opacity))
             }
         }
         .chartXSelection(range: $dragged)
         .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { value in
-                AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [2, 3])).foregroundStyle(.tertiary)
-                AxisValueLabel {
-                    let bytes = Int64(value.as(Double.self) ?? 0)
-                    if bytes == 0 { Text(0, format: .number) } else { Text(bytes, format: .size) }
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { value in
+                let bytes = abs(Int64(value.as(Double.self) ?? 0))
+                if bytes == 0 {
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(.tertiary)
+                } else {
+                    AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [2, 3])).foregroundStyle(.tertiary)
+                    AxisValueLabel { Text(bytes, format: .size) }
                 }
             }
         }
-        .frame(height: 170)
+        .frame(height: 200)
     }
 }
 

@@ -50,7 +50,7 @@ struct ConnectionDetail: View {
                 .help("Show changes made to this drive from other apps or Macs")
         }
         if #available(macOS 26, *) {
-            ToolbarSpacer(.fixed)
+            ToolbarSpacer(.flexible)
         }
         ToolbarItem {
             Menu("More", systemImage: "ellipsis") { DriveManagementItems(connection: connection) }
@@ -73,7 +73,7 @@ struct ConnectionDetail: View {
         return HStack(spacing: 16) {
             logo
                 .frame(width: 34, height: 34)
-                .foregroundStyle(.tint)
+                .foregroundStyle(.secondary)
                 .frame(width: 56, height: 56)
                 .background(.fill.quaternary, in: .rect(cornerRadius: 12))
                 .accessibilityLabel(connection.provider.title)
@@ -91,9 +91,9 @@ struct ConnectionDetail: View {
 
     private var disconnected: some View {
         ContentUnavailableView {
-            Label("“\(connection.name)” is not connected", systemImage: "externaldrive")
+            Label("Connect to use files in Finder", systemImage: "externaldrive")
         } description: {
-            Text("Opens in Finder at **\(tildePath(model.mountLocation(connection)))**.")
+            Text("The drive opens at **\(tildePath(model.mountLocation(connection)))**.")
         } actions: {
             VStack(spacing: 14) {
                 Button("Connect", systemImage: "externaldrive.connected.to.line.below") {
@@ -137,7 +137,7 @@ struct ConnectionDetail: View {
                     detail("Cache limit") { Text(connection.cacheLimit, format: .size) }
                 }
                 Divider()
-                detail("Keep free") {
+                detail("Keep free on disk") {
                     connection.minimumFreeSpace > 0
                         ? Text(connection.minimumFreeSpace, format: .size)
                         : Text("Not set")
@@ -323,12 +323,16 @@ private struct CopyButton: View {
     @State private var copied = false
 
     var body: some View {
-        Button("Copy", systemImage: copied ? "checkmark" : "doc.on.doc") {
+        Button {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(value, forType: .string)
             copied = true
+        } label: {
+            Label("Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+                .labelStyle(.iconOnly)
+                .frame(width: 20, height: 20)
+                .contentShape(.rect)
         }
-        .labelStyle(.iconOnly)
         .buttonStyle(.borderless)
         .foregroundStyle(.secondary)
         .contentTransition(.symbolEffect(.replace, options: .speed(2.5)))

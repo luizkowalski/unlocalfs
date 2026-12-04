@@ -48,6 +48,9 @@ import UnlocalFSPresentation
                     .keyboardShortcut("f")
                     .disabled(!model.ready || model.editor != nil)
             }
+            CommandGroup(replacing: .help) {
+                Button("UnlocalFS Help") { NSWorkspace.shared.open(URL(string: "https://unlocalfs.luizkowalski.net")!) }
+            }
             SidebarCommands()
             InspectorCommands()
             CommandMenu("Drive") { driveCommands }

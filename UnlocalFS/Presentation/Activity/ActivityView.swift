@@ -6,7 +6,6 @@ struct ActivityView: View {
     let connection: Connection
     @Environment(AppViewModel.self) private var model
     @Environment(ViewModelFactory.self) private var viewModels
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewModel: ActivityViewModel?
 
     var body: some View {
@@ -75,9 +74,7 @@ struct ActivityView: View {
         let titleText: LocalizedStringKey = connection.readOnly ? "No transfers in progress" : "All changes are uploaded"
         return HStack(spacing: 6) {
             Image(systemName: "checkmark.rectangle.stack.fill")
-                .resizable()
-                .scaledToFit()
-                .frame(width: 23, height: 23)
+                .font(.title2)
                 .accessibilityHidden(true)
             Text(titleText).font(.title3)
         }
@@ -90,8 +87,6 @@ struct ActivityView: View {
         HStack(spacing: 6) {
             Image(systemName: summary.isUploading ? "arrow.up" : "arrow.down")
                 .foregroundStyle(.tint)
-                .symbolEffect(summary.isUploading ? .wiggle.up : .wiggle.down, options: .repeat(.periodic(delay: 1.5)), isActive: !reduceMotion)
-                .symbolEffect(.pulse, isActive: reduceMotion)
                 .accessibilityHidden(true)
             if summary.isUploading {
                 Text("Uploading ^[\(summary.fileCount) file](inflect: true)")

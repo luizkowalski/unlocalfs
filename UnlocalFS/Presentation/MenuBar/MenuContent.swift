@@ -13,6 +13,10 @@ struct MenuContent: View {
         ForEach(model.connections) { connection in
             Menu {
                 Text(model.driveStatus(connection).text)
+                if connection.encrypted {
+                    Label("Encrypted drive", systemImage: "lock.fill")
+                }
+                Divider()
                 Button(model.toggleTitle(connection)) {
                     Task {
                         await model.toggle(connection, opensFinder: true)
@@ -26,11 +30,7 @@ struct MenuContent: View {
                     .disabled(!model.canOpen(connection))
             } label: {
                 Label {
-                    if connection.encrypted {
-                        Text("\(connection.name) \(Image(systemName: "lock.fill"))")
-                    } else {
-                        Text(verbatim: connection.name)
-                    }
+                    Text(verbatim: connection.name)
                 } icon: {
                     connection.provider.logo.renderingMode(.template)
                 }

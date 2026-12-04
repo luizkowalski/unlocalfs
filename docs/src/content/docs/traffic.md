@@ -5,7 +5,7 @@ description: See how much data each drive uploaded and downloaded.
 
 The **Traffic** row at the top of the sidebar shows how much data your drives moved over the network in the last 30 days. Select it to open the Traffic page.
 
-Choose **30 Days**, **90 Days**, or **12 Months**. The chart shows a bar for each day, or for each month when the range is longer than three months, split into upload and download. Drag across the chart to see only those days, and click the ✕ next to the title to see the whole period again.
+Choose **30 Days**, **90 Days**, or **12 Months**. The chart shows a bar for each day, or for each month when the range is longer than three months, with upload above the line and download below it. Drag across the chart to see only those days, and click the ✕ next to the title to see the whole period again.
 
 To see other dates, choose **Custom**, then click the dates in the title. Pick a preset such as **Last Month**, or click the first and last day in the calendar and click **Apply**.
 

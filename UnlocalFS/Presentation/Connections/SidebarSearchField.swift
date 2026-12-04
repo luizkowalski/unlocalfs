@@ -13,12 +13,16 @@ struct SidebarSearchField: View {
             .focused($isFocused)
             .overlay(alignment: .trailing) {
                 if !model.searchQuery.isEmpty {
-                    Button("Clear search", systemImage: "xmark.circle.fill", action: clear)
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.plain)
-                        .pointerStyle(.link)
-                        .foregroundStyle(.secondary)
-                        .padding(.trailing, 6)
+                    Button(action: clear) {
+                        Label("Clear search", systemImage: "xmark.circle.fill")
+                            .labelStyle(.iconOnly)
+                            .frame(width: 20, height: 20)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .pointerStyle(.link)
+                    .foregroundStyle(.secondary)
+                    .padding(.trailing, 2)
                 }
             }
             .onSubmit(submit)

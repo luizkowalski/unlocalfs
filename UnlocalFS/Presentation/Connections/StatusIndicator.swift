@@ -17,7 +17,7 @@ struct StatusIndicator: View {
 
     private func dot(_ color: Color) -> some View {
         Circle()
-            .fill(prominence == .increased ? Color.white : color)
+            .fill(prominence == .increased ? Color(nsColor: .alternateSelectedControlTextColor) : color)
             .frame(width: 7, height: 7)
     }
 }
