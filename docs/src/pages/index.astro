@@ -1,0 +1,766 @@
+---
+import { Image } from "astro:assets";
+import "@fontsource-variable/inter";
+import logo from "../../../assets/logo.png";
+import appShot from "../assets/unlocal.png";
+import finderShot from "../assets/finder.png";
+import { sidebar } from "../sidebar.mjs";
+
+const github = "https://github.com/luizkowalski/unlocalfs";
+const releases = `${github}/releases`;
+
+const storage = [
+  {
+    kind: "S3-compatible buckets",
+    text: "Amazon S3, Cloudflare R2, MinIO, Wasabi, DigitalOcean Spaces, and any other S3-compatible provider.",
+    providers: [
+      { name: "Amazon S3", logo: "amazon-s3" },
+      { name: "Cloudflare R2", logo: "cloudflare" },
+      { name: "MinIO", logo: "minio" },
+      { name: "Wasabi", logo: "wasabi" },
+      { name: "DigitalOcean Spaces", logo: "digital-ocean" },
+    ],
+  },
+  {
+    kind: "Google Cloud Storage buckets",
+    text: "Mount a Google Cloud Storage bucket or a single folder inside it directly in Finder.",
+    providers: [{ name: "Google Cloud Storage", logo: "gcs" }],
+  },
+  {
+    kind: "Google Drive folders",
+    text: "Connect a Google Drive folder as its own drive and browse, open, and save files from Finder.",
+    providers: [{ name: "Google Drive", logo: "google-drive" }],
+  },
+  {
+    kind: "SFTP servers",
+    text: "Connect to any SFTP server to browse, open, and save remote files in Finder.",
+    providers: [{ name: "SFTP", logo: "sftp" }],
+  },
+];
+
+const capabilities = [
+  {
+    title: "Open and edit files from Finder and your Mac apps",
+    text: "Work with remote files directly in Finder, Preview, your editor, or any other app on your Mac.",
+    icon: '<path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>',
+  },
+  {
+    title: "Encrypt file contents and names before upload",
+    text: "Encrypt both file contents and file names on your Mac before anything reaches your storage provider.",
+    icon: '<circle cx="8" cy="15" r="4"></circle><line x1="10.85" y1="12.15" x2="19" y2="4"></line><line x1="16" y1="7" x2="19" y2="10"></line>',
+  },
+  {
+    title: "Connect separate folders as separate drives",
+    text: "Show one folder of a bucket as its own drive: one drive per project, client, or type of file.",
+    icon: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path>',
+  },
+  {
+    title: "Read-only drives and automatic connections",
+    text: "Use read-only drives to prevent accidental edits, and connect automatically when UnlocalFS opens.",
+    icon: '<rect x="4" y="11" width="16" height="9" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>',
+  },
+  {
+    title: "See file transfers and wait before disconnecting",
+    text: "Watch active uploads and transfer speeds in the app window, and wait for uploads to finish before disconnecting.",
+    icon: '<polyline points="22 12 18 12 15 20 9 4 6 12 2 12"></polyline>',
+  },
+  {
+    title: "Copy download links that expire",
+    text: "Copy a link to a file on an S3 drive from Finder. It expires after 1 hour, 1 day, or 7 days.",
+    icon: '<path d="M10 13a5 5 0 0 0 7.07 0l2.12-2.12a5 5 0 0 0-7.07-7.07L10.5 5.43"></path><path d="M14 11a5 5 0 0 0-7.07 0L4.81 13.12a5 5 0 0 0 7.07 7.07l1.62-1.62"></path>',
+  },
+];
+
+const privacyPoints = [
+  "No UnlocalFS account required",
+  "No analytics or telemetry",
+  "Optional client-side encryption for contents and names",
+  "Free and open source on GitHub",
+];
+
+const svg = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const arrowUpRight = `<svg class="icon-arrow" ${svg}><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="8 7 17 7 17 16"></polyline></svg>`;
+const chevron = `<svg ${svg}><polyline points="9 6 15 12 9 18"></polyline></svg>`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UnlocalFS: Your cloud storage in Finder</title>
+    <meta name="description" content="Browse, open, and save files in S3-compatible storage, Google Cloud Storage, Google Drive, and SFTP servers from your Mac." />
+    <link rel="icon" href="/favicon.png" />
+    <script is:inline defer src="https://msg.sumiu.link/script.js" data-website-id="5afa2d49-baad-4aff-b53a-3f572bc3039f"></script>
+  </head>
+  <body>
+    <header class="container">
+      <nav class="nav" aria-label="Primary">
+        <a class="nav-brand" href="/">
+          <Image src={logo} alt="" width={22} height={22} densities={[1, 2]} />
+          <span>UnlocalFS</span>
+        </a>
+        <div class="nav-right">
+          <div class="nav-links">
+            <a href="#documentation">Docs</a>
+            <a href={github}>GitHub</a>
+          </div>
+          <a class="btn btn-primary" href={releases}>Download UnlocalFS</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero container" id="overview">
+        <h1 class="hero-title">Your cloud storage<br />in Finder.</h1>
+        <p class="hero-lead">UnlocalFS puts your S3 or Google Cloud Storage bucket, a Google Drive folder, or your SFTP server in Finder. Browse, open, and save files, or connect one folder as its own drive.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={releases}>
+            <span>Download UnlocalFS</span>
+            <Fragment set:html={arrowUpRight} />
+          </a>
+          <a class="hero-text-link" href="/getting-started/">Connect your first drive</a>
+        </div>
+        <p class="hero-note">Requires macOS 15 or later. Free and open source.</p>
+
+        <div class="hero-shot-wrap">
+          <Image src={appShot} alt="UnlocalFS window showing a Google Cloud Storage drive with file uploads in progress and a transfer speed graph" widths={[1066, 2048]} sizes="(max-width: 1130px) 100vw, 1066px" priority />
+        </div>
+      </section>
+
+      <section class="section works-with" id="works-with">
+        <div class="container">
+          <h2 class="section-heading">Works with</h2>
+          <div class="storage-grid">
+            {storage.map((group) => (
+              <div class="storage-group">
+                <div class="storage-eyebrow">{group.kind}</div>
+                <p class="storage-desc">{group.text}</p>
+                <div class="storage-marks">
+                  {group.providers.map((provider) => (
+                    <span class="provider-mark">
+                      <img src={`/providers/${provider.logo}.svg`} alt="" width="24" height="24" />
+                      <span>{provider.name}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="section capabilities" id="what-you-can-do">
+        <div class="container">
+          <h2 class="section-heading">What you can do</h2>
+          <div class="capabilities-grid">
+            {capabilities.map((item) => (
+              <div class="capability-item">
+                <span class="capability-icon" aria-hidden="true">
+                  <Fragment set:html={`<svg ${svg}>${item.icon}</svg>`} />
+                </span>
+                <div>
+                  <h3 class="capability-title">{item.title}</h3>
+                  <p class="capability-desc">{item.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="section how-it-works" id="how-it-works">
+        <div class="container">
+          <h2 class="section-heading how-heading">How it works</h2>
+          <p class="how-statement">UnlocalFS bundles rclone and uses the NFS client built into macOS. No kernel extension, FUSE driver, or administrator password. Drives appear in ~/UnlocalFS. Opened files are cached locally. Changes upload after you close the file.</p>
+          <div class="finder-shot">
+            <Image src={finderShot} alt="Finder window showing UnlocalFS drives in ~/UnlocalFS" widths={[1066, 1838]} sizes="(max-width: 1130px) 100vw, 1066px" />
+          </div>
+        </div>
+      </section>
+
+      <section class="section private-section" id="private">
+        <div class="container">
+          <div class="private-grid">
+            <div>
+              <h2 class="section-heading">Private by design</h2>
+              <p class="private-copy">UnlocalFS is free and open source, with no UnlocalFS account, no analytics, and no telemetry. Your connections talk directly to your storage provider from your Mac.</p>
+              <div class="private-action">
+                <a class="btn btn-secondary" href="/privacy/">Read about privacy</a>
+              </div>
+            </div>
+            <div class="private-callout">
+              <div class="private-eyebrow">What this means in practice</div>
+              <ul class="private-list">
+                {privacyPoints.map((point) => <li>{point}</li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section docs-section" id="documentation">
+        <div class="container">
+          <h2 class="section-heading">Documentation</h2>
+          <div class="docs-groups">
+            {sidebar.map((group) => (
+              <div class="docs-group">
+                <h3 class="docs-group-label">{group.label}</h3>
+                <div class="docs-list">
+                  {group.items.map((item) => (
+                    <a class="doc-row" href={`/${item.slug}/`}>
+                      <span>{item.label}</span>
+                      <Fragment set:html={chevron} />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="section closing">
+        <div class="container">
+          <h2 class="closing-title">Your cloud storage in Finder.</h2>
+          <div class="closing-action">
+            <a class="btn btn-primary" href={releases}>
+              <span>Download UnlocalFS</span>
+              <Fragment set:html={arrowUpRight} />
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div class="footer-col">
+          <span class="footer-heading">Product</span>
+          <a href="#overview">Overview</a>
+          <a href="#works-with">Works with</a>
+          <a href="#what-you-can-do">What you can do</a>
+          <a href="#how-it-works">How it works</a>
+        </div>
+        <div class="footer-col">
+          <span class="footer-heading">Resources</span>
+          <a href="#documentation">Documentation</a>
+          <a href={github}>GitHub</a>
+          <a href="/privacy/">Privacy</a>
+          <a href="/terms/">Terms</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+:root {
+  --bg-surface: #f5f6f8;
+  --bg-doc-row: #f8f9fa;
+
+  --ink-primary: #17181c;
+  --ink-secondary: #5c5e66;
+  --ink-muted: #6e7078;
+  --ink-doc: #4a4c54;
+
+  --btn-secondary-bg: #eef0f3;
+
+  --hairline: #e6e7eb;
+  --border-hover: #cfd2d9;
+  --border-frame: #e2e4e9;
+
+  --col-width: 1066px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: #ffffff;
+  color: var(--ink-primary);
+  font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+h1, h2, h3 {
+  font-size: inherit;
+  font-weight: 400;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.container {
+  max-width: calc(var(--col-width) + 64px);
+  margin-inline: auto;
+  padding-inline: 32px;
+}
+
+.nav {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.nav-brand img {
+  border-radius: 5px;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 22px;
+}
+
+.nav-links a, .hero-text-link {
+  color: var(--ink-secondary);
+  transition: color 150ms ease;
+}
+
+.nav-links a:hover, .hero-text-link:hover, .footer-col a:hover {
+  color: var(--ink-primary);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 33px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  transition: transform 120ms ease, opacity 150ms ease, background-color 150ms ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background-color: var(--ink-primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  opacity: 0.88;
+}
+
+.btn-secondary {
+  background-color: var(--btn-secondary-bg);
+}
+
+.btn-secondary:hover {
+  background-color: #e3e6ea;
+}
+
+.icon-arrow {
+  width: 13px;
+  height: 13px;
+  transition: transform 160ms ease;
+}
+
+.btn:hover .icon-arrow {
+  transform: translate(2px, -2px);
+}
+
+.hero {
+  padding-block: 108px 96px;
+}
+
+.hero-title {
+  font-size: 54px;
+  line-height: 60px;
+  letter-spacing: -1.35px;
+}
+
+.hero-lead {
+  margin-top: 18px;
+  max-width: 460px;
+  color: var(--ink-secondary);
+}
+
+.hero-actions {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.hero-note {
+  margin-top: 13px;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--ink-muted);
+}
+
+.hero-shot-wrap {
+  margin-top: 68px;
+  border: 4px solid var(--border-frame);
+  border-radius: 12px;
+  background-color: var(--bg-surface);
+  overflow: hidden;
+}
+
+.section {
+  border-top: 1px solid var(--hairline);
+}
+
+.section-heading {
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.56px;
+}
+
+.works-with, .private-section, .docs-section {
+  padding-block: 56px 84px;
+}
+
+.storage-grid {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px 40px;
+}
+
+.storage-eyebrow {
+  color: var(--ink-secondary);
+}
+
+.storage-desc {
+  margin-top: 7px;
+  max-width: 440px;
+}
+
+.storage-marks {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.provider-mark {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-secondary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.capabilities {
+  padding-block: 46px 84px;
+}
+
+.capabilities-grid {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px 80px;
+}
+
+.capability-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.capability-icon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.capability-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.capability-desc {
+  margin-top: 4px;
+  line-height: 19px;
+  color: var(--ink-secondary);
+}
+
+.how-it-works {
+  padding-block: 96px;
+}
+
+.how-heading {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.how-statement {
+  max-width: 510px;
+  margin-inline: auto;
+  text-align: center;
+  color: var(--ink-secondary);
+}
+
+.finder-shot {
+  margin-top: 64px;
+  border: 1px solid var(--border-frame);
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.private-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 80px;
+  align-items: start;
+}
+
+.private-copy {
+  margin-top: 16px;
+  max-width: 430px;
+  color: var(--ink-muted);
+}
+
+.private-action {
+  margin-top: 24px;
+}
+
+.private-callout {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  padding: 46px 40px 40px;
+}
+
+.private-eyebrow {
+  color: var(--ink-muted);
+}
+
+.private-list {
+  margin-top: 20px;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  line-height: 22px;
+}
+
+.docs-groups {
+  margin-top: 36px;
+  display: grid;
+  gap: 32px;
+}
+
+.docs-group {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  column-gap: 40px;
+}
+
+.docs-group-label {
+  padding-top: 12px;
+  color: var(--ink-secondary);
+}
+
+.docs-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.doc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-doc-row);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 11px 16px;
+  color: var(--ink-doc);
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.doc-row:hover {
+  border-color: var(--border-hover);
+  color: var(--ink-primary);
+}
+
+.doc-row svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+
+.doc-row:hover svg {
+  transform: rotate(-90deg);
+}
+
+.closing {
+  padding-block: 126px;
+  text-align: center;
+}
+
+.closing-title {
+  font-size: 42px;
+  line-height: 48px;
+  letter-spacing: -0.84px;
+}
+
+.closing-action {
+  margin-top: 28px;
+}
+
+.footer {
+  background-color: var(--bg-surface);
+  border-top: 1px solid var(--hairline);
+  padding: 92px 46px 72px;
+}
+
+.footer-inner {
+  max-width: var(--col-width);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 200px 190px;
+  column-gap: 70px;
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.footer-heading {
+  color: var(--ink-secondary);
+}
+
+.footer-col a {
+  color: var(--ink-doc);
+  transition: color 150ms ease;
+}
+
+@media (max-width: 1060px) {
+  .container {
+    padding-inline: 24px;
+  }
+
+  .hero-title {
+    font-size: 44px;
+    line-height: 50px;
+    letter-spacing: -1.1px;
+  }
+
+  .closing-title {
+    font-size: 34px;
+    line-height: 40px;
+  }
+
+  .capabilities-grid,
+  .private-grid {
+    column-gap: 32px;
+  }
+
+  .how-it-works {
+    padding-top: 84px;
+  }
+}
+
+@media (max-width: 700px) {
+  .container {
+    padding-inline: 16px;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .hero {
+    padding-block: 64px;
+  }
+
+  .hero-title {
+    font-size: 38px;
+    line-height: 42px;
+    letter-spacing: -0.95px;
+  }
+
+  .hero-shot-wrap,
+  .finder-shot {
+    margin-top: 44px;
+  }
+
+  .storage-grid,
+  .capabilities-grid,
+  .private-grid {
+    grid-template-columns: 1fr;
+    row-gap: 36px;
+  }
+
+  .private-callout {
+    padding: 32px 24px;
+  }
+
+  .docs-group {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+
+  .docs-group-label {
+    padding-top: 0;
+  }
+
+  .docs-list {
+    grid-template-columns: 1fr;
+  }
+
+  .closing {
+    padding-block: 84px;
+  }
+
+  .footer {
+    padding: 64px 24px 56px;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+  }
+}
+</style>
