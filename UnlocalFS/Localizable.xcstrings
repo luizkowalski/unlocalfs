@@ -526,6 +526,7 @@
     },
     "Connect to use files in Finder" : {
       "comment" : "Title of the detail view of a disconnected drive",
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
@@ -1496,7 +1497,8 @@
         }
       }
     },
-    "Open at Login" : {
+    "Open at login" : {
+      "comment" : "Settings toggle: opens UnlocalFS when you log in",
       "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
@@ -1507,8 +1509,8 @@
         }
       }
     },
-    "Open at login" : {
-      "comment" : "Settings toggle: opens UnlocalFS when you log in",
+    "Open at Login" : {
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
@@ -1831,6 +1833,7 @@
     },
     "Restore" : {
       "comment" : "Versions window: copies the selected version over the current file",
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
@@ -1842,6 +1845,7 @@
     },
     "Restore as Copy" : {
       "comment" : "Versions window: copies the selected version to a new file next to the current one",
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
@@ -1884,6 +1888,7 @@
     },
     "Saved" : {
       "comment" : "Versions window column: when the version was saved",
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
@@ -2433,6 +2438,7 @@
     },
     "UnlocalFS Help" : {
       "comment" : "Help menu item: opens the UnlocalFS user guide website",
+      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {

@@ -47,7 +47,7 @@ public extension AppViewModel {
         if let error = await unmount(connection) { showDisconnectFailure(error, for: connection) }
     }
 
-    private func unmount(_ connection: Connection) async -> (any Error)? {
+    private func unmount(_ connection: Connection) async -> any Error? {
         busy.insert(connection.id)
         clearProblem(connection)
         if disconnectFailure?.id == connection.id { disconnectFailure = nil }
