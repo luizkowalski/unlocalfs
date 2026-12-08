@@ -1,8 +1,12 @@
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
+import { sidebar } from "./src/sidebar.mjs";
 
 export default defineConfig({
   site: "https://unlocalfs.luizkowalski.net",
+  vite: {
+    server: { fs: { allow: [".", "../assets"] } },
+  },
   integrations: [
     starlight({
       title: "UnlocalFS",
@@ -19,39 +23,7 @@ export default defineConfig({
         },
       ],
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/luizkowalski/unlocalfs" }],
-      sidebar: [
-        {
-          label: "Start here",
-          items: [
-            { label: "Overview", slug: "" },
-            { label: "Getting started", slug: "getting-started" },
-          ],
-        },
-        {
-          label: "Settings",
-          items: [
-            { label: "Connection", slug: "connection-settings" },
-            { label: "Drive", slug: "drive-settings" },
-          ],
-        },
-        {
-          label: "Guides",
-          items: [
-            { label: "Using drives", slug: "using-drives" },
-            { label: "Google Cloud Storage", slug: "google-cloud-storage" },
-            { label: "Google Drive", slug: "google-drive" },
-            { label: "Folder drives", slug: "folder-drives" },
-            { label: "Encryption", slug: "encryption" },
-            { label: "Sharing links", slug: "sharing-links" },
-            { label: "Duplicating files", slug: "duplicating-files" },
-            { label: "File versions", slug: "file-versions" },
-            { label: "Traffic", slug: "traffic" },
-            { label: "Troubleshooting", slug: "troubleshooting" },
-            { label: "Privacy", slug: "privacy" },
-            { label: "Terms", slug: "terms" },
-          ],
-        },
-      ],
+      sidebar,
     }),
   ],
 });
