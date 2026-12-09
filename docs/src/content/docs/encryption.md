@@ -7,7 +7,7 @@ Turn on **Encrypt files** when you add a drive. UnlocalFS encrypts the content a
 
 - Keep the password in a safe place. If you lose it, nobody can read the files, including you.
 - You cannot turn encryption on or off after you add a drive. To encrypt files you already have, add an encrypted drive with an empty folder and copy the files to it.
-- If the top folder of the drive has names that the password cannot decrypt, the drive does not connect. This happens when the password is wrong or when the folder also has files that are not encrypted.
+- If the top folder of the drive has names that the password cannot decrypt, the drive does not connect. This happens when the password is wrong or when the folder also has files that are not encrypted, for example from an unencrypted drive that uses the same bucket and folder. Give an encrypted drive a folder that no other drive writes to.
 - Encrypted names are longer than the original names. Some providers limit the length of a file path.
 
 ## Server-side encryption

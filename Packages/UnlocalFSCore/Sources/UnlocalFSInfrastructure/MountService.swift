@@ -37,6 +37,9 @@ public actor MountService: DriveGateway {
         } catch {
             if isRevokedGrant(connection, error: error.localizedDescription) { throw GoogleSignInRequired() }
             if connection.backend == .googleDrive, error.localizedDescription.contains("directory not found") { return }
+            if connection.encrypted, error.localizedDescription.contains("undecryptable name errors") {
+                throw AppError(String(localized: .namesCannotBeDecrypted))
+            }
             let unknownKey = error.localizedDescription.contains("knownhosts: key is unknown")
             let changedKey = error.localizedDescription.contains("knownhosts: key mismatch")
             if connection.backend == .sftp, unknownKey || changedKey {

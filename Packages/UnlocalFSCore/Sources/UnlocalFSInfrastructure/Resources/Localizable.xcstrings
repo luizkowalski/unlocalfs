@@ -445,6 +445,23 @@
         }
       }
     },
+    "namesCannotBeDecrypted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some names in this folder cannot be decrypted. The encryption password may be wrong, or the folder has files that were not added through this encrypted drive."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguns nomes nesta pasta não podem ser descriptografados. A senha de criptografia pode estar errada, ou a pasta tem arquivos que não foram adicionados por esta unidade criptografada."
+          }
+        }
+      }
+    },
     "reconnectForLinks": {
       "extractionState": "manual",
       "localizations": {
