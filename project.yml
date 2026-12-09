@@ -52,8 +52,8 @@ targets:
         CODE_SIGN_STYLE: Manual
         ENABLE_HARDENED_RUNTIME: YES
         ENABLE_USER_SCRIPT_SANDBOXING: NO
-        RCLONE_VERSION: 1.76.0
-        RCLONE_SHA256_ARM64: e72dc90b70f4947a7b72b61bde4a4fbba5777b2874fb448951ffdde67ebd0ab7
+        RCLONE_VERSION: 1.76.1
+        RCLONE_SHA256_ARM64: f8a11796fca19cf93e8f2ea9975c63ce976b48975af3f3ccf734441479eac292
     postBuildScripts:
       - name: Embed rclone
         shell: /bin/bash
