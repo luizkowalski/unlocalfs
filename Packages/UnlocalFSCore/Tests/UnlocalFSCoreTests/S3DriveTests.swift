@@ -27,7 +27,7 @@ import UnlocalFSTestSupport
         }
     }
 
-    @Test func encryptedDriveStoresOnlyCiphertextThatItsExportedConfigCanRead() async throws {
+    @Test func encryptedDriveStoresOnlyCiphertextAndRefusesPlainNames() async throws {
         try await withS3Drive(encrypted: true) { drive, bucket in
             let credentials = try await drive.service.prepareCredentials(
                 Credentials(accessKey: "test-key", secretKey: "test-secret", encryptionPassword: "-correct horse "),
@@ -46,6 +46,11 @@ import UnlocalFSTestSupport
             let config = drive.paths.support.appending(path: "My files rclone.conf")
             try await drive.service.exportRcloneConfig(drive.connection, credentials: credentials, to: config)
             #expect(try await rclone(drive, config, "cat", "unlocalfs:secret plan.txt") == "top secret")
+
+            try FileManager.default.createDirectory(at: bucket.appending(path: "Docs"), withIntermediateDirectories: true)
+            try Data("plain".utf8).write(to: bucket.appending(path: "Docs/plain.txt"))
+            let unreadable = String(localized: .namesCannotBeDecrypted)
+            await #expect { try await drive.service.mount(drive.connection, credentials: credentials) } throws: { $0.localizedDescription == unreadable }
         }
     }
 
