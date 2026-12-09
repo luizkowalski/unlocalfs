@@ -291,14 +291,13 @@ extension MountSafetyTests {
          Credentials(encryptionPassword: "crypt-password", serviceAccountKey: serviceAccountJSON, googleToken: googleTokenJSON),
          [
              "token": googleTokenJSON, "client_id": GoogleClient.test.id, "client_secret": GoogleClient.test.secret, "env_auth": "false",
-             "config_refresh_token": "false", "service_account_credentials": nil,
+             "service_account_credentials": nil,
          ]),
         (Connection.gcs { $0.encrypted = true }, Credentials(encryptionPassword: "crypt-password", serviceAccountKey: serviceAccountJSON, googleToken: googleTokenJSON),
-         ["service_account_credentials": serviceAccountJSON, "token": nil, "client_secret": nil, "config_refresh_token": nil]),
+         ["service_account_credentials": serviceAccountJSON, "token": nil, "client_secret": nil]),
         (Connection.googleDrive { $0.encrypted = true }, Credentials(encryptionPassword: "crypt-password", googleToken: googleTokenJSON, googleAccountID: "account-1"),
          [
              "token": googleTokenJSON, "client_id": GoogleClient.test.id, "client_secret": GoogleClient.test.secret, "scope": "drive.file",
-             "config_refresh_token": "false",
          ]),
     ])
     func startedDriveGetsItsSecretsOnlyOverTheControlSocket(connection: Connection, credentials: Credentials, expected: [String: String?]) async throws {

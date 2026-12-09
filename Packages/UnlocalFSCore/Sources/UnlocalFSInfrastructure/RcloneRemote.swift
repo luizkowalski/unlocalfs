@@ -87,7 +87,6 @@ struct RcloneRemote {
             options["client_id"] = googleClient.id
             options["client_secret"] = googleClient.secret
             options["env_auth"] = "false"
-            options["config_refresh_token"] = "false"
         }
         return options
     }
@@ -98,7 +97,6 @@ struct RcloneRemote {
         var options = ["client_id": googleClient.id, "client_secret": googleClient.secret, "scope": Self.driveScope]
         guard let credentials else { return options }
         options["token"] = credentials.googleToken
-        options["config_refresh_token"] = "false"
         return options
     }
 
