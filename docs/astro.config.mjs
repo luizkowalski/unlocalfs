@@ -3,7 +3,7 @@ import starlight from "@astrojs/starlight";
 import { sidebar } from "./src/sidebar.mjs";
 
 export default defineConfig({
-  site: "https://unlocalfs.luizkowalski.net",
+  site: "https://unlocalfs.com",
   vite: {
     server: { fs: { allow: [".", "../assets"] } },
   },

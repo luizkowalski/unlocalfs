@@ -51,7 +51,7 @@ UnlocalFS puts your S3 or Google Cloud Storage bucket, a Google Drive folder, or
 
 ## Documentation
 
-Read the [user guide](https://unlocalfs.luizkowalski.net) for installation, connection and drive settings, encryption, sharing links, and troubleshooting.
+Read the [user guide](https://unlocalfs.com) for installation, connection and drive settings, encryption, sharing links, and troubleshooting.
 
 ## Install
 

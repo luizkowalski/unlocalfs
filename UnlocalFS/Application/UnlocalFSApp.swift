@@ -49,7 +49,7 @@ import UnlocalFSPresentation
                     .disabled(!model.ready || model.editor != nil)
             }
             CommandGroup(replacing: .help) {
-                Button("UnlocalFS Help") { NSWorkspace.shared.open(URL(string: "https://unlocalfs.luizkowalski.net")!) }
+                Button("UnlocalFS Help") { NSWorkspace.shared.open(URL(string: "https://unlocalfs.com")!) }
             }
             SidebarCommands()
             InspectorCommands()
