@@ -98,6 +98,7 @@ import UnlocalFSTestSupport
         #expect(app.driveStatus(connection).indicator == .attention)
         #expect(app.driveStatus(connection).text == String(localized: .uploadNeedsAttention))
         #expect(app.uploadFailure(connection)?.uploadError == "AccessDenied: Access Denied")
+        #expect(desktop.notifications.map(\.id) == ["uploads-failed-\(connection.id)"])
         #expect(desktop.notifications.map(\.title) == [String(localized: .uploadsFailed("My files"))])
         #expect(desktop.notifications.map(\.body) == [String(localized: .uploadsFailedReason("AccessDenied: Access Denied"))])
 
@@ -151,6 +152,7 @@ import UnlocalFSTestSupport
         await app.refresh()
         await app.refresh()
 
+        #expect(desktop.notifications.map(\.id) == ["uploads-\(connection.id)"])
         #expect(desktop.notifications.map(\.title) == [String(localized: .finishedUploading(connection.name))])
         #expect(desktop.notifications.map(\.body) == [String(localized: .canDisconnectNow)])
         #expect(await fixture.service.status(connection).isRunning)
