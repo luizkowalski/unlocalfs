@@ -3,12 +3,17 @@ import UnlocalFSDomain
 
 struct UploadRun {
     private var names: Set<String> = []
-    var hasNotified = false
+    private var announced = 0
+    private var lastWasBanner = false
 
-    mutating func add(_ finished: some Sequence<String>) -> Bool {
-        let before = names.count
-        names.formUnion(finished)
-        return names.count > before
+    var hasNotified: Bool { announced > 0 }
+    var hasNews: Bool { names.count > announced }
+    var needsClosingBanner: Bool { hasNews || !lastWasBanner }
+
+    mutating func add(_ finished: some Sequence<String>) { names.formUnion(finished) }
+    mutating func announce(quietly: Bool) {
+        announced = names.count
+        lastWasBanner = !quietly
     }
 
     var summary: String {

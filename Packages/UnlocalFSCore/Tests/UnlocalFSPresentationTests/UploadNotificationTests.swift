@@ -58,6 +58,21 @@ import UnlocalFSTestSupport
         #expect(desktop.notifications.map(\.isQuiet) == [false, false])
     }
 
+    @Test func aTrailingMetadataUploadDoesNotRepeatTheBanner() async throws {
+        try fixture.serve(connection, queued: 2)
+        let app = fixture.app(desktop: desktop)
+        await app.refresh()
+
+        try fixture.queue(#"{"name":".DS_Store","id":1,"size":1,"expiry":5,"tries":0,"delay":5,"uploading":false}"#)
+        try fixture.transferred(upload("photo.jpg", 1))
+        await app.refresh()
+        try fixture.queue()
+        try fixture.transferred(upload("photo.jpg", 1), upload(".DS_Store", 2))
+        await app.refresh()
+
+        #expect(desktop.notifications.map(\.title) == [String(localized: .finishedUploading("photo.jpg"))])
+    }
+
     @Test func aSingleFinishedUploadShowsItsFileNameAndABanner() async throws {
         try fixture.serve(connection, queued: 1)
         let app = fixture.app(desktop: desktop)
@@ -214,6 +229,6 @@ import UnlocalFSTestSupport
         await app.refresh()
 
         #expect(desktop.notifications.map(\.title) == [String(localized: .finishedUploading(connection.name))])
-        #expect(desktop.notifications.map(\.body) == [String(localized: .canDisconnectNow)])
+        #expect(desktop.notifications.map(\.body) == [String(localized: .canDisconnectDrive(connection.name))])
     }
 }

@@ -154,7 +154,7 @@ import UnlocalFSTestSupport
 
         #expect(desktop.notifications.map(\.id) == ["uploads-\(connection.id)"])
         #expect(desktop.notifications.map(\.title) == [String(localized: .finishedUploading(connection.name))])
-        #expect(desktop.notifications.map(\.body) == [String(localized: .canDisconnectNow)])
+        #expect(desktop.notifications.map(\.body) == [String(localized: .canDisconnectDrive(connection.name))])
         #expect(await fixture.service.status(connection).isRunning)
     }
 

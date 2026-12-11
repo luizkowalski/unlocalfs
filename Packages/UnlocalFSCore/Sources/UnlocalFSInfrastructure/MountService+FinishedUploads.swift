@@ -16,7 +16,7 @@ struct FinishedUploadCounter {
 }
 
 extension FinishedTransfer {
-    var isFinishedUpload: Bool { isUpload && !isServerSide && error.isEmpty && !isMacMetadata }
+    var isFinishedUpload: Bool { isNetworkUpload && error.isEmpty && !isMacMetadata }
 
     private var isMacMetadata: Bool {
         let file = (name as NSString).lastPathComponent

@@ -120,23 +120,6 @@
       },
       "comment": "Notification body; %1$@ is the drive name"
     },
-    "canDisconnectNow": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You can disconnect it now."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Você pode desconectá-la agora."
-          }
-        }
-      }
-    },
     "checking": {
       "extractionState": "manual",
       "localizations": {
