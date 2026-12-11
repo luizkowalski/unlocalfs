@@ -235,7 +235,6 @@ final class MemoryCredentialStorage: CredentialStorage {
         let id: String
         let title: String
         let body: String
-        let isQuiet: Bool
         let fallbackToAlert: Bool
     }
 
@@ -257,8 +256,8 @@ final class MemoryCredentialStorage: CredentialStorage {
     func openLog(_: Connection) {}
     func copyShareLinks(_ links: [URL]) { copiedLinks = links }
     func chooseRcloneConfigDestination(for _: Connection) -> RcloneConfigDestination? { rcloneConfigDestination }
-    func notify(id: String, title: String, body: String, isQuiet: Bool, fallbackToAlert: Bool) {
-        let notification = Notification(id: id, title: title, body: body, isQuiet: isQuiet, fallbackToAlert: fallbackToAlert)
+    func notify(id: String, title: String, body: String, fallbackToAlert: Bool) {
+        let notification = Notification(id: id, title: title, body: body, fallbackToAlert: fallbackToAlert)
         notifications.append(notification)
         for waiter in notificationWaiters {
             waiter.resume(returning: notification)

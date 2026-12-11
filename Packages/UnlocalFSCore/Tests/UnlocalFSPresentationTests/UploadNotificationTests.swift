@@ -29,51 +29,17 @@ import UnlocalFSTestSupport
         await app.refresh()
         try fixture.transferred(upload("a.txt", 1), upload("b.txt", 2), upload("c.txt", 3))
         await app.refresh()
-        await app.refresh()
+        #expect(desktop.notifications.isEmpty)
+
         try fixture.queue()
         await app.refresh()
 
-        let id = "uploads-\(connection.id)"
-        #expect(desktop.notifications.map(\.id) == [id, id, id])
-        #expect(desktop.notifications.map(\.title) == [
-            String(localized: .filesFinishedUploading(2)), String(localized: .filesFinishedUploading(3)), String(localized: .filesFinishedUploading(3)),
-        ])
-        #expect(desktop.notifications.map(\.isQuiet) == [false, true, false])
-        #expect(desktop.notifications.map(\.body) == [connection.name, connection.name, connection.name])
+        #expect(desktop.notifications.map(\.id) == ["uploads-\(connection.id)"])
+        #expect(desktop.notifications.map(\.title) == [String(localized: .filesFinishedUploading(3))])
+        #expect(desktop.notifications.map(\.body) == [connection.name])
     }
 
-    @Test func theLastUploadOfARunShowsABannerEvenAfterTheFirstOne() async throws {
-        try fixture.serve(connection, queued: 2)
-        let app = fixture.app(desktop: desktop)
-        await app.refresh()
-
-        try fixture.queue(#"{"name":"big.mov","id":1,"size":400,"expiry":5,"tries":0,"delay":5,"uploading":true}"#)
-        try fixture.transferred(upload("small.txt", 1))
-        await app.refresh()
-        try fixture.queue()
-        try fixture.transferred(upload("small.txt", 1), upload("big.mov", 2))
-        await app.refresh()
-
-        #expect(desktop.notifications.map(\.title) == [String(localized: .finishedUploading("small.txt")), String(localized: .filesFinishedUploading(2))])
-        #expect(desktop.notifications.map(\.isQuiet) == [false, false])
-    }
-
-    @Test func aTrailingMetadataUploadDoesNotRepeatTheBanner() async throws {
-        try fixture.serve(connection, queued: 2)
-        let app = fixture.app(desktop: desktop)
-        await app.refresh()
-
-        try fixture.queue(#"{"name":".DS_Store","id":1,"size":1,"expiry":5,"tries":0,"delay":5,"uploading":false}"#)
-        try fixture.transferred(upload("photo.jpg", 1))
-        await app.refresh()
-        try fixture.queue()
-        try fixture.transferred(upload("photo.jpg", 1), upload(".DS_Store", 2))
-        await app.refresh()
-
-        #expect(desktop.notifications.map(\.title) == [String(localized: .finishedUploading("photo.jpg"))])
-    }
-
-    @Test func aSingleFinishedUploadShowsItsFileNameAndABanner() async throws {
+    @Test func aSingleFinishedUploadShowsItsFileName() async throws {
         try fixture.serve(connection, queued: 1)
         let app = fixture.app(desktop: desktop)
         await app.refresh()
@@ -84,7 +50,6 @@ import UnlocalFSTestSupport
 
         #expect(desktop.notifications.map(\.title) == [String(localized: .finishedUploading("trip.jpg"))])
         #expect(desktop.notifications.map(\.body) == [connection.name])
-        #expect(desktop.notifications.map(\.isQuiet) == [false])
     }
 
     @Test func aHundredFinishedUploadsShowAsOneHundredPlus() async throws {
@@ -147,7 +112,6 @@ import UnlocalFSTestSupport
 
         #expect(desktop.notifications.map(\.title) == [String(localized: .filesFinishedUploading(2))])
         #expect(desktop.notifications.map(\.body) == [String(localized: .canDisconnectDrive(connection.name))])
-        #expect(desktop.notifications.map(\.isQuiet) == [false])
     }
 
     @Test func savingOneFileAgainAndAgainCountsItOnce() async throws {
@@ -176,7 +140,6 @@ import UnlocalFSTestSupport
 
         let titles = [String(localized: .finishedUploading("a.txt")), String(localized: .finishedUploading("b.txt"))]
         #expect(desktop.notifications.map(\.title).suffix(2) == titles[...])
-        #expect(desktop.notifications.suffix(2).map(\.isQuiet) == [false, false])
         #expect(desktop.notifications.suffix(2).map(\.body) == [connection.name, connection.name])
     }
 
@@ -191,10 +154,10 @@ import UnlocalFSTestSupport
         await app.refresh()
         try fixture.serve(connection, queued: 3, downloaded: 1)
         try fixture.transferred(upload("a.txt", 1), upload("b.txt", 2), upload("c.txt", 3))
+        try fixture.queue()
         await app.refresh()
 
-        #expect(desktop.notifications.map(\.title) == [String(localized: .filesFinishedUploading(2)), String(localized: .filesFinishedUploading(3))])
-        #expect(desktop.notifications.map(\.isQuiet) == [false, true])
+        #expect(desktop.notifications.map(\.title) == [String(localized: .filesFinishedUploading(3))])
     }
 
     @Test func aDriveThatStopsForgetsWhatItWasWaitingFor() async throws {

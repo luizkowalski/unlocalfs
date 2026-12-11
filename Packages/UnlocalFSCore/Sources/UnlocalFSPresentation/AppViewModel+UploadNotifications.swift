@@ -4,33 +4,15 @@ import UnlocalFSDomain
 extension AppViewModel {
     func notifyFinishedUploads(_ status: MountStatus, for connection: Connection) {
         recordFinishedUploads(status, for: connection)
-        guard status.isServing else { return }
-        if status.activeUploads == 0 {
-            finishUploadRun(status, for: connection)
-        } else if desktop.notifiesUploads, let run = uploadRuns[connection.id], run.hasNews {
-            let quietly = run.hasNotified
-            desktop.notify(
-                id: uploadsNotificationID(connection), title: run.summary, body: connection.name, isQuiet: quietly, fallbackToAlert: false,
-            )
-            uploadRuns[connection.id]?.announce(quietly: quietly)
-        }
-    }
-
-    private func finishUploadRun(_ status: MountStatus, for connection: Connection) {
+        guard status.isServing, status.activeUploads == 0 else { return }
         let run = uploadRuns.removeValue(forKey: connection.id)
         let waiting = status.uploadsSettled && waitingToDisconnect.remove(connection.id) != nil
-        if let run, desktop.notifiesUploads, run.needsClosingBanner || waiting {
-            desktop.notify(
-                id: uploadsNotificationID(connection), title: run.summary,
-                body: waiting ? String(localized: .canDisconnectDrive(connection.name)) : connection.name,
-                fallbackToAlert: false,
-            )
-        } else if waiting {
-            desktop.notify(
-                id: uploadsNotificationID(connection), title: String(localized: .finishedUploading(connection.name)),
-                body: String(localized: .canDisconnectDrive(connection.name)), fallbackToAlert: false,
-            )
-        }
+        let summary = desktop.notifiesUploads ? run?.summary : nil
+        guard waiting || summary != nil else { return }
+        desktop.notify(
+            id: "uploads-\(connection.id)", title: summary ?? String(localized: .finishedUploading(connection.name)),
+            body: waiting ? String(localized: .canDisconnectDrive(connection.name)) : connection.name, fallbackToAlert: false,
+        )
     }
 
     private func recordFinishedUploads(_ status: MountStatus, for connection: Connection) {
@@ -49,6 +31,4 @@ extension AppViewModel {
         finishedUploadsSeen[connection.id] = nil
         waitingToDisconnect.remove(connection.id)
     }
-
-    private func uploadsNotificationID(_ connection: Connection) -> String { "uploads-\(connection.id)" }
 }
