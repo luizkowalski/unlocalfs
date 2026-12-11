@@ -3,6 +3,7 @@ import UnlocalFSDomain
 
 @MainActor public protocol DesktopServices {
     var opensAtLogin: Bool { get }
+    var notifiesUploads: Bool { get }
     func setOpensAtLogin(_ enabled: Bool) throws
     func mountLocation(_ connection: Connection) -> URL
     func openDrive(_ connection: Connection)

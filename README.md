@@ -40,7 +40,7 @@ UnlocalFS puts your S3 or Google Cloud Storage bucket, a Google Drive folder, or
 - **Automatic connections:** Open UnlocalFS at login and connect your chosen drives automatically.
 - **Safe disconnects:** Prevent a drive from disconnecting while uploads are pending or need a retry.
 - **Drive health:** Check drives after wake and network changes. Reconnect an unavailable drive while keeping its cache.
-- **Notifications:** Get told when uploads fail, and when a drive you tried to disconnect finishes uploading.
+- **Notifications:** Get told when uploads finish, grouped in one notification per drive, and when uploads fail. A drive you tried to disconnect tells you when it is safe.
 - **Finder badges:** See in Finder which files and folders are uploaded, still uploading, or failed. Turn on the Finder extension in Settings.
 - **Sharing links:** Right-click a file on an S3 drive in Finder to copy a link that expires after 1 hour, 1 day, or 7 days.
 - **Refresh files:** See changes made from other apps or Macs right away.

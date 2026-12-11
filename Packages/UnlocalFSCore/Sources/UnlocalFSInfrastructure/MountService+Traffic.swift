@@ -19,13 +19,13 @@ struct UploadTally {
     mutating func read(_ snapshot: ControlSnapshot) -> Int64 {
         guard snapshot.networkBytes >= network else { return uploaded }
         network = snapshot.networkBytes
-        let finishedUploads = snapshot.finished.filter { $0.isUpload && !$0.isServerSide }
+        let finishedUploads = snapshot.finished.filter(\.isNetworkUpload)
         for transfer in finishedUploads where !counted.contains(transfer) {
             finished += transfer.bytes
         }
         counted = Set(finishedUploads)
         let finishedNames = Set(finishedUploads.map(\.name))
-        let inFlight = snapshot.transfers.filter { $0.isUpload && !$0.isServerSide && !finishedNames.contains($0.name) }.reduce(0) { $0 + ($1.bytes ?? 0) }
+        let inFlight = snapshot.transfers.filter { $0.isNetworkUpload && !finishedNames.contains($0.name) }.reduce(0) { $0 + ($1.bytes ?? 0) }
         uploaded = max(uploaded, finished + inFlight)
         return uploaded
     }

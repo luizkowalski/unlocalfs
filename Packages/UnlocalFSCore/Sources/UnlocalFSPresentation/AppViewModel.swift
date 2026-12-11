@@ -49,6 +49,8 @@ import UnlocalFSDomain
     var checkingQuit = false
     var notifiedFailures: Set<UUID> = []
     var waitingToDisconnect: Set<UUID> = []
+    var uploadRuns: [UUID: UploadRun] = [:]
+    var finishedUploadsSeen: [UUID: Int] = [:]
     var disconnectingAll = false
     @ObservationIgnored var announcedFinderSnapshot: FinderSnapshot?
     @ObservationIgnored var statusCheckedAt: [UUID: Date] = [:]

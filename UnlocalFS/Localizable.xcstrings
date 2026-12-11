@@ -990,6 +990,17 @@
         }
       }
     },
+    "Files that finish uploading together share one notification per drive." : {
+      "comment" : "Settings description of the upload notifications toggle",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arquivos que terminam de enviar juntos aparecem em uma única notificação por unidade."
+          }
+        }
+      }
+    },
     "Files you have not opened for the longest time are removed first. Open files and pending uploads stay, so the cache can go over the limit." : {
       "localizations" : {
         "pt-BR" : {
@@ -1437,6 +1448,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Não definido"
+          }
+        }
+      }
+    },
+    "Notify when uploads finish" : {
+      "comment" : "Settings toggle: shows a notification when uploads finish",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificar quando os envios terminarem"
           }
         }
       }

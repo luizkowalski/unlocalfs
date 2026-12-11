@@ -12,6 +12,7 @@ public actor MountService: DriveGateway {
     var reservedCopies: [UUID: Set<String>] = [:]
     let traffic: TrafficStore
     var trackers: [UUID: TrafficTracker] = [:]
+    var finishedUploadCounters: [UUID: FinishedUploadCounter] = [:]
     let googleClient: GoogleClient
     var signIns: Set<Task<Data, any Error>> = []
 
@@ -139,6 +140,7 @@ public actor MountService: DriveGateway {
             status.uploadSpeed = files.bytesPerSecond(.uploading)
             status.downloadSpeed = files.bytesPerSecond(.downloading)
             status.unsavedTraffic = recordTraffic(snapshot, for: connection)
+            status.finishedUploads = countFinishedUploads(snapshot, for: connection)
         } catch {
             if status.isMounted || running != .stopped {
                 status.controlError = String(localized: .controlServiceUnavailable(error.localizedDescription))

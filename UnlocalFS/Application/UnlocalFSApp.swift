@@ -112,6 +112,7 @@ import UserNotifications
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     static let showsMenuBarExtraKey = "showsMenuBarExtra"
+    static let notifiesUploadsKey = "notifiesUploads"
     let dependencies = AppDependencies.live()
     var model: AppViewModel { dependencies.model }
     var viewModels: ViewModelFactory { dependencies.viewModels }

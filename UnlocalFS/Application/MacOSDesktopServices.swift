@@ -11,6 +11,7 @@ import UserNotifications
     let paths: AppPaths
     let versionsWindows: VersionsWindows
     var opensAtLogin: Bool { SMAppService.mainApp.status == .enabled }
+    var notifiesUploads: Bool { UserDefaults.standard.object(forKey: AppDelegate.notifiesUploadsKey) as? Bool ?? true }
 
     func setOpensAtLogin(_ enabled: Bool) throws {
         if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }

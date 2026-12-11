@@ -54,6 +54,7 @@ protocol RcloneTransfer {
 extension RcloneTransfer {
     var isUpload: Bool { dstFs != nil }
     var isServerSide: Bool { srcFs == dstFs }
+    var isNetworkUpload: Bool { isUpload && !isServerSide }
 }
 
 struct FinishedTransfer: RcloneTransfer, Decodable, Hashable {
