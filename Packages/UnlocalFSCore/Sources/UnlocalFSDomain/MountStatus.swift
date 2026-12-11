@@ -21,8 +21,9 @@ public enum UploadState: String, Codable, Hashable, Sendable {
 }
 
 public struct FinishedUploads: Equatable, Sendable {
+    public static let recentLimit = 100
     public var count = 0
-    public var lastName = ""
+    public var recentNames: [String] = []
     public init() {}
 }
 
@@ -46,6 +47,7 @@ public struct MountStatus: Equatable, Sendable {
     public var isActive: Bool { isMounted || isRunning || needsReconnect }
     public var needsReconnect: Bool { controlError != nil }
     public var isServing: Bool { isRunning && !needsReconnect }
+    public var activeUploads: Int { uploads.values.count { $0 == .pending } }
     public var uploadsSettled: Bool { isServing && pendingUploads == 0 && failedUploads == 0 }
 
     public func requireSafeDisconnect() throws {

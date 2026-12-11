@@ -161,7 +161,9 @@ struct ViewModelFixture {
 
     func queue(_ items: String...) throws { try queue(contentsOf: items) }
 
-    func transferred(_ entries: String...) throws {
+    func transferred(_ entries: String...) throws { try transferred(entries) }
+
+    func transferred(_ entries: [String]) throws {
         try Data(#"{"transferred":[\#(entries.joined(separator: ","))]}"#.utf8).write(to: root.appending(path: "transferred.json"))
     }
 

@@ -10,7 +10,7 @@ struct FinishedUploadCounter {
         let new = uploads.filter { !counted.contains($0) }
         counted = Set(uploads)
         total.count += new.count
-        if let latest = new.last { total.lastName = (latest.name as NSString).lastPathComponent }
+        total.recentNames = Array((total.recentNames + new.map(\.name)).suffix(FinishedUploads.recentLimit))
         return total
     }
 }

@@ -1,21 +1,21 @@
 import Foundation
+import UnlocalFSDomain
 
 struct UploadRun {
-    private static let manyFiles = 100
-    private(set) var count = 0
-    private var lastName = ""
+    private var names: Set<String> = []
     var hasNotified = false
 
-    mutating func add(_ finished: Int, lastName: String) {
-        count += finished
-        self.lastName = lastName
+    mutating func add(_ finished: some Sequence<String>) -> Bool {
+        let before = names.count
+        names.formUnion(finished)
+        return names.count > before
     }
 
     var summary: String {
-        switch count {
-        case 1: String(localized: .finishedUploading(lastName))
-        case Self.manyFiles...: String(localized: .manyFilesFinishedUploading)
-        default: String(localized: .filesFinishedUploading(count))
+        switch names.count {
+        case 1: String(localized: .finishedUploading(((names.first ?? "") as NSString).lastPathComponent))
+        case FinishedUploads.recentLimit...: String(localized: .manyFilesFinishedUploading)
+        default: String(localized: .filesFinishedUploading(names.count))
         }
     }
 }
