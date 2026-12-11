@@ -5,6 +5,7 @@ import SwiftUI
 import UnlocalFSDomain
 import UnlocalFSFinderLink
 import UnlocalFSPresentation
+import UserNotifications
 
 @main struct UnlocalFSApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
@@ -117,8 +118,10 @@ import UnlocalFSPresentation
     private var checkingQuit = false
     private let pathMonitor = NWPathMonitor()
     private var finderPort: FinderSyncPort?
+    private let foregroundNotifications = ForegroundNotifications()
 
     func applicationDidFinishLaunching(_: Notification) {
+        UNUserNotificationCenter.current().delegate = foregroundNotifications
         Task { await model.run() }
         let center = NSWorkspace.shared.notificationCenter
         center.addObserver(self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)

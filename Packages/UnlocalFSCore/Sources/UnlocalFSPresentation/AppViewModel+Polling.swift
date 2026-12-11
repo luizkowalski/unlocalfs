@@ -64,12 +64,15 @@ public extension AppViewModel {
     internal func update(_ status: MountStatus, for connection: Connection) {
         if status.failedUploads > 0, notifiedFailures.insert(connection.id).inserted {
             let body = status.uploadError.map { String(localized: .uploadsFailedReason($0)) } ?? String(localized: .uploadsFailedBody)
-            desktop.notify(title: String(localized: .uploadsFailed(connection.name)), body: body, fallbackToAlert: false)
+            desktop.notify(id: "uploads-failed-\(connection.id)", title: String(localized: .uploadsFailed(connection.name)), body: body, fallbackToAlert: false)
         }
         if status.isServing, status.pendingUploads == 0, status.failedUploads == 0 {
             notifiedFailures.remove(connection.id)
             if waitingToDisconnect.remove(connection.id) != nil {
-                desktop.notify(title: String(localized: .finishedUploading(connection.name)), body: String(localized: .canDisconnectNow), fallbackToAlert: false)
+                desktop.notify(
+                    id: "uploads-\(connection.id)", title: String(localized: .finishedUploading(connection.name)),
+                    body: String(localized: .canDisconnectNow), fallbackToAlert: false,
+                )
             }
         }
         if statuses[connection.id] != status { statuses[connection.id] = status }

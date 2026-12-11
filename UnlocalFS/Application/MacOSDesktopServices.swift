@@ -94,15 +94,15 @@ import UserNotifications
         FinderSyncPort.announceChange()
     }
 
-    func notify(title: String, body: String, fallbackToAlert: Bool) {
+    func notify(id: String, title: String, body: String, fallbackToAlert: Bool) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
         Task {
             let center = UNUserNotificationCenter.current()
             do {
-                if try await center.requestAuthorization(options: [.alert]) {
+                if try await Self.isAuthorized(center) {
                     try await center.add(request)
                     return
                 }
@@ -117,5 +117,19 @@ import UserNotifications
                 alert.runModal()
             }
         }
+    }
+
+    private static func isAuthorized(_ center: UNUserNotificationCenter) async throws -> Bool {
+        switch await center.notificationSettings().authorizationStatus {
+        case .notDetermined: try await center.requestAuthorization(options: [.alert])
+        case .authorized, .provisional: true
+        default: false
+        }
+    }
+}
+
+final class ForegroundNotifications: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(_: UNUserNotificationCenter, willPresent _: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .list]
     }
 }
