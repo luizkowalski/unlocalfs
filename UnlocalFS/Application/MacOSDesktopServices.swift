@@ -11,6 +11,7 @@ import UserNotifications
     let paths: AppPaths
     let versionsWindows: VersionsWindows
     var opensAtLogin: Bool { SMAppService.mainApp.status == .enabled }
+    var notifiesUploads: Bool { UserDefaults.standard.object(forKey: AppDelegate.notifiesUploadsKey) as? Bool ?? true }
 
     func setOpensAtLogin(_ enabled: Bool) throws {
         if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
@@ -94,10 +95,11 @@ import UserNotifications
         FinderSyncPort.announceChange()
     }
 
-    func notify(id: String, title: String, body: String, fallbackToAlert: Bool) {
+    func notify(id: String, title: String, body: String, isQuiet: Bool, fallbackToAlert: Bool) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
+        content.interruptionLevel = isQuiet ? .passive : .active
         let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
         Task {
             let center = UNUserNotificationCenter.current()
@@ -129,7 +131,7 @@ import UserNotifications
 }
 
 final class ForegroundNotifications: NSObject, UNUserNotificationCenterDelegate {
-    func userNotificationCenter(_: UNUserNotificationCenter, willPresent _: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .list]
+    func userNotificationCenter(_: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        notification.request.content.interruptionLevel == .passive ? [.list] : [.banner, .list]
     }
 }

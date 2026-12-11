@@ -66,15 +66,8 @@ public extension AppViewModel {
             let body = status.uploadError.map { String(localized: .uploadsFailedReason($0)) } ?? String(localized: .uploadsFailedBody)
             desktop.notify(id: "uploads-failed-\(connection.id)", title: String(localized: .uploadsFailed(connection.name)), body: body, fallbackToAlert: false)
         }
-        if status.isServing, status.pendingUploads == 0, status.failedUploads == 0 {
-            notifiedFailures.remove(connection.id)
-            if waitingToDisconnect.remove(connection.id) != nil {
-                desktop.notify(
-                    id: "uploads-\(connection.id)", title: String(localized: .finishedUploading(connection.name)),
-                    body: String(localized: .canDisconnectNow), fallbackToAlert: false,
-                )
-            }
-        }
+        if status.uploadsSettled { notifiedFailures.remove(connection.id) }
+        notifyFinishedUploads(status, for: connection)
         if statuses[connection.id] != status { statuses[connection.id] = status }
         if status.isServing {
             recordSpeed(SpeedSample(status, at: .now), for: connection.id)

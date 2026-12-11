@@ -5,6 +5,7 @@ import UnlocalFSPresentation
 struct SettingsView: View {
     @Environment(AppViewModel.self) private var model
     @AppStorage(AppDelegate.showsMenuBarExtraKey) private var showsMenuBarExtra = true
+    @AppStorage(AppDelegate.notifiesUploadsKey) private var notifiesUploads = true
     @State private var finderExtensionEnabled = FIFinderSyncController.isExtensionEnabled
 
     var body: some View {
@@ -13,6 +14,10 @@ struct SettingsView: View {
             Toggle(isOn: $showsMenuBarExtra) {
                 Text("Show in menu bar")
                 Text("When the menu bar icon is off, UnlocalFS stays in the Dock after you close its window.")
+            }
+            Toggle(isOn: $notifiesUploads) {
+                Text("Notify when uploads finish")
+                Text("Files that finish uploading together share one notification per drive.")
             }
             LabeledContent {
                 if finderExtensionEnabled {

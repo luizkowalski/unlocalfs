@@ -62,6 +62,7 @@ struct ViewModelFixture {
         try Data(#"{"queue":[]}"#.utf8).write(to: root.appending(path: "queue.json"))
         try Data(#"{\#(rcloneCounters)}"#.utf8).write(to: root.appending(path: "stats.json"))
         try Data(#"{"diskCache":{"bytesUsed":0}}"#.utf8).write(to: root.appending(path: "vfs-stats.json"))
+        try transferred()
     }
 
     @MainActor func app(desktop: TestDesktopServices? = nil) -> AppViewModel {
@@ -98,8 +99,8 @@ struct ViewModelFixture {
                 return "{}"
             }
             guard request.method == "job/batch" else { throw ControlFailure("Unknown method \(request.method)") }
-            let results = try ["vfs-stats.json", "queue.json", "stats.json"].map { try String(contentsOf: root.appending(path: $0), encoding: .utf8) }
-            return #"{"results":[\#(results.joined(separator: ",")),{"transferred":[]}]}"#
+            let results = try ["vfs-stats.json", "queue.json", "stats.json", "transferred.json"].map { try String(contentsOf: root.appending(path: $0), encoding: .utf8) }
+            return #"{"results":[\#(results.joined(separator: ","))]}"#
         }
         try Data(#"{"diskCache":{"bytesUsed":\#(cached)}}"#.utf8).write(to: root.appending(path: "vfs-stats.json"))
         let waiting = (0 ..< queued).map { #"{"name":"queued-\#($0).txt","id":\#($0),"size":1,"expiry":5,"tries":0,"delay":5,"uploading":false}"# }
@@ -160,6 +161,15 @@ struct ViewModelFixture {
 
     func queue(_ items: String...) throws { try queue(contentsOf: items) }
 
+    func transferred(_ entries: String...) throws {
+        try Data(#"{"transferred":[\#(entries.joined(separator: ","))]}"#.utf8).write(to: root.appending(path: "transferred.json"))
+    }
+
+    static func upload(_ name: String, second: Int, error: String = "") -> String {
+        let time = String(format: "2026-12-11T10:00:%02d+01:00", second)
+        return #"{"name":"\#(name)","size":1,"bytes":1,"error":"\#(error)","srcFs":":local:cache","dstFs":":s3:bucket","completed_at":"\#(time)"}"#
+    }
+
     private func queue(contentsOf items: [String]) throws {
         try Data(#"{"queue":[\#(items.joined(separator: ","))]}"#.utf8).write(to: root.appending(path: "queue.json"))
     }
@@ -215,6 +225,7 @@ final class MemoryCredentialStorage: CredentialStorage {
 @MainActor final class TestDesktopServices: DesktopServices {
     let paths: AppPaths
     var opensAtLogin = false
+    var notifiesUploads = true
     var loginError: AppError?
     var copiedLinks: [URL] = []
     var openedDrives: [UUID] = []
@@ -222,6 +233,7 @@ final class MemoryCredentialStorage: CredentialStorage {
         let id: String
         let title: String
         let body: String
+        let isQuiet: Bool
         let fallbackToAlert: Bool
     }
 
@@ -243,8 +255,8 @@ final class MemoryCredentialStorage: CredentialStorage {
     func openLog(_: Connection) {}
     func copyShareLinks(_ links: [URL]) { copiedLinks = links }
     func chooseRcloneConfigDestination(for _: Connection) -> RcloneConfigDestination? { rcloneConfigDestination }
-    func notify(id: String, title: String, body: String, fallbackToAlert: Bool) {
-        let notification = Notification(id: id, title: title, body: body, fallbackToAlert: fallbackToAlert)
+    func notify(id: String, title: String, body: String, isQuiet: Bool, fallbackToAlert: Bool) {
+        let notification = Notification(id: id, title: title, body: body, isQuiet: isQuiet, fallbackToAlert: fallbackToAlert)
         notifications.append(notification)
         for waiter in notificationWaiters {
             waiter.resume(returning: notification)

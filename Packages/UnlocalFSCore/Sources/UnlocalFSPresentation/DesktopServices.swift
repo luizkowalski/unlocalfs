@@ -3,20 +3,21 @@ import UnlocalFSDomain
 
 @MainActor public protocol DesktopServices {
     var opensAtLogin: Bool { get }
+    var notifiesUploads: Bool { get }
     func setOpensAtLogin(_ enabled: Bool) throws
     func mountLocation(_ connection: Connection) -> URL
     func openDrive(_ connection: Connection)
     func openLog(_ connection: Connection)
     func copyShareLinks(_ links: [URL])
     func chooseRcloneConfigDestination(for connection: Connection) -> RcloneConfigDestination?
-    func notify(id: String, title: String, body: String, fallbackToAlert: Bool)
+    func notify(id: String, title: String, body: String, isQuiet: Bool, fallbackToAlert: Bool)
     func showVersions(_ target: VersionsTarget)
     func announceFinderChange()
 }
 
 extension DesktopServices {
-    func notify(title: String, body: String, fallbackToAlert: Bool) {
-        notify(id: UUID().uuidString, title: title, body: body, fallbackToAlert: fallbackToAlert)
+    func notify(id: String = UUID().uuidString, title: String, body: String, fallbackToAlert: Bool) {
+        notify(id: id, title: title, body: body, isQuiet: false, fallbackToAlert: fallbackToAlert)
     }
 }
 

@@ -54,7 +54,7 @@ Wake and network changes refresh drive health. Reconnecting stays manual.
 
 Select the drive to see why uploads fail. The drive page shows the latest error, and **Upload failed** in Activity shows each file's error and next try. UnlocalFS sends a notification with the error when files cannot upload. It tries again on its own, up to every 5 minutes, while the drive stays connected. Restore network access and check that the credentials still allow writes and that the storage is not full.
 
-The app will not disconnect while uploads are pending or need a retry. If you tried to disconnect, it sends a notification when uploads finish. Do not delete the cache while uploads are pending.
+The app will not disconnect while uploads are pending or need a retry. It sends a notification when uploads finish, and always does so if you tried to disconnect. Do not delete the cache while uploads are pending.
 
 If large uploads to an SFTP drive fail with "the server may not support multi-thread uploads", the server does not support **Multi-connection uploads**. Follow the steps in [Drive settings](/drive-settings/#advanced) to turn the option off.
 

@@ -102,6 +102,24 @@
         }
       }
     },
+    "canDisconnectDrive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can disconnect “%1$@” now."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode desconectar “%1$@” agora."
+          }
+        }
+      },
+      "comment": "Notification body; %1$@ is the drive name"
+    },
     "canDisconnectNow": {
       "extractionState": "manual",
       "localizations": {
@@ -523,6 +541,54 @@
         }
       }
     },
+    "filesFinishedUploading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file finished uploading"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld files finished uploading"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivo terminou de enviar"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivos terminaram de enviar"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld arquivos terminaram de enviar"
+                }
+              }
+            }
+          }
+        }
+      },
+      "comment": "Notification title; %lld is the number of files"
+    },
     "finishedUploading": {
       "extractionState": "manual",
       "localizations": {
@@ -539,7 +605,7 @@
           }
         }
       },
-      "comment": "Notification title; %1$@ is the drive name"
+      "comment": "Notification title; %1$@ is the drive name or a file name"
     },
     "linksCopied": {
       "extractionState": "manual",
@@ -587,6 +653,24 @@
           }
         }
       }
+    },
+    "manyFilesFinishedUploading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100+ files finished uploading"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100 ou mais arquivos terminaram de enviar"
+          }
+        }
+      },
+      "comment": "Notification title when 100 or more files finished uploading"
     },
     "needsAttention": {
       "extractionState": "manual",

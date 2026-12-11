@@ -20,11 +20,18 @@ public enum UploadState: String, Codable, Hashable, Sendable {
     case pending, failed
 }
 
+public struct FinishedUploads: Equatable, Sendable {
+    public var count = 0
+    public var lastName = ""
+    public init() {}
+}
+
 public struct MountStatus: Equatable, Sendable {
     public var isMounted = false
     public var isRunning = false
     public var uploads: [String: UploadState] = [:]
     public var uploadError: String?
+    public var finishedUploads = FinishedUploads()
     public var needsSignIn = false
     public var isDownloading = false
     public var uploadSpeed: Double = 0
@@ -39,6 +46,7 @@ public struct MountStatus: Equatable, Sendable {
     public var isActive: Bool { isMounted || isRunning || needsReconnect }
     public var needsReconnect: Bool { controlError != nil }
     public var isServing: Bool { isRunning && !needsReconnect }
+    public var uploadsSettled: Bool { isServing && pendingUploads == 0 && failedUploads == 0 }
 
     public func requireSafeDisconnect() throws {
         guard failedUploads == 0 else {
