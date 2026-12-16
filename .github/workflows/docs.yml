@@ -3,10 +3,10 @@ name: Documentation
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "assets/logo.png", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "assets/logo-small*.png", ".github/workflows/docs.yml"]
   pull_request:
     branches: [main]
-    paths: ["docs/**", "assets/logo.png", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "assets/logo-small*.png", ".github/workflows/docs.yml"]
   workflow_dispatch:
 
 permissions:
