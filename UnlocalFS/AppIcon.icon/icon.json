@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "extended-srgb:0.98431,0.98431,0.99216,1.00000",
-          "extended-srgb:0.86275,0.86667,0.89020,1.00000"
+          "extended-srgb:0.96863,0.97255,0.98039,1.00000",
+          "extended-srgb:0.78824,0.80000,0.82745,1.00000"
         ],
         "orientation": {
           "start": {
@@ -22,8 +22,8 @@
       "appearance": "dark",
       "value": {
         "linear-gradient": [
-          "extended-srgb:0.17255,0.17647,0.18431,1.00000",
-          "extended-srgb:0.07843,0.07843,0.08235,1.00000"
+          "extended-srgb:0.22745,0.23137,0.25098,1.00000",
+          "extended-srgb:0.07451,0.07451,0.08235,1.00000"
         ],
         "orientation": {
           "start": {
@@ -40,182 +40,73 @@
   ],
   "groups": [
     {
-      "name": "cloud",
-      "layers": [
-        {
-          "name": "cloud",
-          "image-name": "cloud.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "linear-gradient": [
-                  "extended-srgb:0.22745,0.65098,1.00000,1.00000",
-                  "extended-srgb:0.01176,0.44706,0.86667,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "extended-srgb:0.09020,0.58431,0.98039,1.00000",
-                  "extended-srgb:0.01176,0.34510,0.63922,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
-              }
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "layer-color",
-        "opacity": 0.5
-      },
-      "translucency": {
-        "enabled": true,
-        "value": 0.15
-      },
-      "specular": true
-    },
-    {
       "name": "drive",
       "layers": [
         {
-          "name": "activity",
-          "image-name": "activity.svg",
+          "name": "drive-graphite",
+          "image-name": "drive-graphite.png",
           "glass": false,
-          "fill-specializations": [
+          "hidden-specializations": [
             {
-              "value": {
-                "linear-gradient": [
-                  "extended-srgb:0.66667,1.00000,0.58824,1.00000",
-                  "extended-srgb:0.18039,0.80784,0.40784,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
-              }
+              "value": false
             },
             {
               "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "extended-srgb:0.66667,1.00000,0.58824,1.00000",
-                  "extended-srgb:0.18039,0.80784,0.40784,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
-              }
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": true
             }
           ]
         },
         {
-          "name": "vents",
-          "image-name": "vents.svg",
+          "name": "drive-silver",
+          "image-name": "drive-silver.png",
           "glass": false,
-          "fill-specializations": [
+          "hidden-specializations": [
             {
-              "value": {
-                "solid": "extended-srgb:0.03137,0.03529,0.04706,1.00000"
-              }
+              "value": true
             },
             {
               "appearance": "dark",
-              "value": {
-                "solid": "extended-srgb:0.05882,0.05882,0.06667,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "drive",
-          "image-name": "drive.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "linear-gradient": [
-                  "extended-srgb:0.23529,0.25098,0.30588,1.00000",
-                  "extended-srgb:0.07059,0.07843,0.09804,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
-              }
+              "value": false
             },
             {
-              "appearance": "dark",
-              "value": {
-                "linear-gradient": [
-                  "extended-srgb:0.29804,0.30196,0.31373,1.00000",
-                  "extended-srgb:0.18431,0.18824,0.20000,1.00000"
-                ],
-                "orientation": {
-                  "start": {
-                    "x": 0.5,
-                    "y": 0
-                  },
-                  "stop": {
-                    "x": 0.5,
-                    "y": 1
-                  }
-                }
-              }
+              "appearance": "tinted",
+              "value": false
             }
           ]
         }
       ],
       "shadow": {
-        "kind": "layer-color",
-        "opacity": 0.5
+        "kind": "none",
+        "opacity": 0
       },
+      "specular": false,
       "translucency": {
-        "enabled": true,
-        "value": 0.1
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "shadow",
+      "layers": [
+        {
+          "name": "shadow",
+          "image-name": "shadow.png",
+          "glass": false
+        }
+      ],
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
       },
-      "specular": true
+      "specular": false,
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
     }
   ],
   "supported-platforms": {

@@ -10,7 +10,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "UnlocalFS",
-      logo: { light: "../assets/logo.png", dark: "../assets/logo-dark.png" },
+      logo: { light: "../assets/logo-small.png", dark: "../assets/logo-small-dark.png" },
       favicon: "/favicon.png",
       head: [
         {

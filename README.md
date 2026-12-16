@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
-    <img src="assets/logo.png" alt="UnlocalFS app icon: a glass cloud above a black drive on an indigo tile" width="220">
+    <img src="assets/logo.png" alt="UnlocalFS app icon: an open hard drive with a cloudy blue sky reflected in its disk" width="220">
   </picture>
 </p>
 

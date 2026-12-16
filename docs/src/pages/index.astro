@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import "@fontsource-variable/inter";
-import logo from "../../../assets/logo.png";
+import logo from "../../../assets/logo-small.png";
 import appShot from "../assets/unlocal.png";
 import finderShot from "../assets/finder.png";
 import { sidebar } from "../sidebar.mjs";
@@ -97,7 +97,7 @@ const chevron = `<svg ${svg}><polyline points="9 6 15 12 9 18"></polyline></svg>
     <header class="container">
       <nav class="nav" aria-label="Primary">
         <a class="nav-brand" href="/">
-          <Image src={logo} alt="" width={22} height={22} densities={[1, 2]} />
+          <Image src={logo} alt="" width={24} height={24} densities={[1, 2]} />
           <span>UnlocalFS</span>
         </a>
         <div class="nav-right">
@@ -331,10 +331,6 @@ img {
   font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.01em;
-}
-
-.nav-brand img {
-  border-radius: 5px;
 }
 
 .nav-right {
