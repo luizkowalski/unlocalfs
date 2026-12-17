@@ -25,8 +25,8 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_27.2.app
 
-      - name: Install SwiftLint and SwiftFormat
-        run: brew install swiftlint swiftformat
+      - name: Install SwiftLint
+        run: brew install swiftlint
 
       - name: Check formatting
         run: swiftformat --lint .
