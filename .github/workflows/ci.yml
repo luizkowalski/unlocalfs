@@ -16,6 +16,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    runs-on: xcode-27
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+
+      - name: Install SwiftLint
+        run: brew install swiftlint
+
+      - name: Check formatting
+        run: swiftformat --lint .
+
+      - name: Lint
+        run: swiftlint lint --strict
+
   test:
     runs-on: xcode-27
     timeout-minutes: 10
@@ -25,26 +43,33 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_27.2.app
 
-      - name: Install SwiftLint and SwiftFormat
-        run: brew install swiftlint swiftformat
-
-      - name: Check formatting
-        run: swiftformat --lint .
-
-      - name: Lint
-        run: swiftlint lint --strict
-
       - name: Cache rclone
         uses: actions/cache@v6
         with:
           path: .build/rclone
           key: rclone-${{ github.job }}-${{ hashFiles('project.yml') }}
 
+      - name: Cache packages and compiled code
+        uses: actions/cache@v6
+        with:
+          path: |
+            .build/compilation-cache
+            .build/packages/checkouts
+            .build/packages/workspace-state.json
+          key: xcode-${{ github.job }}-${{ github.sha }}
+          restore-keys: xcode-${{ github.job }}-
+
       - name: Test
         working-directory: Packages/UnlocalFSCore
-        run: >-
-          xcodebuild test -scheme UnlocalFSCore-Package -destination platform=macOS
-          -resultBundlePath "$RUNNER_TEMP/tests.xcresult"
+        run: |
+          xcodebuild test \
+            -scheme UnlocalFSCore-Package \
+            -destination platform=macOS \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
+            -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/.build/packages" \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
+            COMPILATION_CACHE_CAS_PATH="$GITHUB_WORKSPACE/.build/compilation-cache" \
+            COMPILATION_CACHE_LIMIT_SIZE=500M
 
       - name: Upload test results
         if: failure()
@@ -72,6 +97,16 @@ jobs:
           path: .build/rclone
           key: rclone-${{ github.job }}-${{ hashFiles('project.yml') }}
 
+      - name: Cache packages and compiled code
+        uses: actions/cache@v6
+        with:
+          path: |
+            .build/compilation-cache
+            .build/packages/checkouts
+            .build/packages/workspace-state.json
+          key: xcode-${{ github.job }}-${{ github.sha }}
+          restore-keys: xcode-${{ github.job }}-
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
@@ -86,6 +121,10 @@ jobs:
             -configuration Release \
             -destination generic/platform=macOS \
             -derivedDataPath .build/xcode \
+            -clonedSourcePackagesDirPath .build/packages \
             -disableAutomaticPackageResolution \
             -quiet \
-            ARCHS=arm64
+            ARCHS=arm64 \
+            COMPILATION_CACHE_ENABLE_CACHING=YES \
+            COMPILATION_CACHE_CAS_PATH="$GITHUB_WORKSPACE/.build/compilation-cache" \
+            COMPILATION_CACHE_LIMIT_SIZE=500M
