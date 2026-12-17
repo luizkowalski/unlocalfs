@@ -49,8 +49,8 @@ jobs:
           path: .build/rclone
           key: rclone-${{ github.job }}-${{ hashFiles('project.yml') }}
 
-      - name: Restore packages and compilation cache
-        uses: actions/cache/restore@v6
+      - name: Cache packages and compiled code
+        uses: actions/cache@v6
         with:
           path: |
             .build/compilation-cache
@@ -62,7 +62,6 @@ jobs:
       - name: Test
         working-directory: Packages/UnlocalFSCore
         run: |
-          "$GITHUB_WORKSPACE/scripts/fetch-rclone.swift" &
           xcodebuild test \
             -scheme UnlocalFSCore-Package \
             -destination platform=macOS \
@@ -71,16 +70,6 @@ jobs:
             COMPILATION_CACHE_ENABLE_CACHING=YES \
             COMPILATION_CACHE_CAS_PATH="$GITHUB_WORKSPACE/.build/compilation-cache" \
             COMPILATION_CACHE_LIMIT_SIZE=500M
-
-      - name: Save packages and compilation cache
-        if: github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            .build/compilation-cache
-            .build/packages/checkouts
-            .build/packages/workspace-state.json
-          key: xcode-${{ github.job }}-${{ github.sha }}
 
       - name: Upload test results
         if: failure()
@@ -108,8 +97,8 @@ jobs:
           path: .build/rclone
           key: rclone-${{ github.job }}-${{ hashFiles('project.yml') }}
 
-      - name: Restore packages and compilation cache
-        uses: actions/cache/restore@v6
+      - name: Cache packages and compiled code
+        uses: actions/cache@v6
         with:
           path: |
             .build/compilation-cache
@@ -139,13 +128,3 @@ jobs:
             COMPILATION_CACHE_ENABLE_CACHING=YES \
             COMPILATION_CACHE_CAS_PATH="$GITHUB_WORKSPACE/.build/compilation-cache" \
             COMPILATION_CACHE_LIMIT_SIZE=500M
-
-      - name: Save packages and compilation cache
-        if: github.ref == 'refs/heads/main'
-        uses: actions/cache/save@v6
-        with:
-          path: |
-            .build/compilation-cache
-            .build/packages/checkouts
-            .build/packages/workspace-state.json
-          key: xcode-${{ github.job }}-${{ github.sha }}
