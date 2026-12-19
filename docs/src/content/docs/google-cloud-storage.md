@@ -3,7 +3,9 @@ title: Google Cloud Storage
 description: Create a bucket and connect it with your Google account.
 ---
 
-UnlocalFS connects to a bucket that already exists. It does not create buckets. Create the bucket in the Google Cloud console first, then sign in from UnlocalFS.
+UnlocalFS connects to a bucket that already exists. It does not create buckets.
+
+Create the bucket in the Google Cloud console first, then sign in from UnlocalFS.
 
 ## Create a bucket
 
@@ -16,7 +18,9 @@ If you created the bucket in your own project, your Google account already has a
 
 ## Give another account access
 
-To let another Google account use the bucket, open the bucket, click **Permissions**, then **Grant access**. Add the account's email address and choose the role **Storage Object User**. That role lets UnlocalFS list, read, write, rename, and delete files. It does not let UnlocalFS change the bucket's settings.
+To let another Google account use the bucket, open the bucket, click **Permissions**, then **Grant access**. Add the account's email address and choose the role **Storage Object User**.
+
+That role lets UnlocalFS list, read, write, rename, and delete files. It does not let UnlocalFS change the bucket's settings.
 
 ## Connect the bucket
 

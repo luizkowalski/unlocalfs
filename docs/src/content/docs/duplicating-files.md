@@ -3,9 +3,13 @@ title: Duplicating files
 description: Copy files inside a drive without downloading them.
 ---
 
-When you duplicate or copy a file inside a drive in Finder, Finder downloads the whole file and uploads it again. A large file takes a long time, uses your network, and fills the cache. **Duplicate on Server** tells your storage to copy the file itself. Nothing downloads to your Mac and nothing uploads from it.
+When you duplicate or copy a file inside a drive in Finder, Finder downloads the whole file and uploads it again. A large file takes a long time, uses your network, and fills the cache.
 
-Right-click files in a connected drive and choose **Duplicate on Server**. This item needs the UnlocalFS Finder extension; see [Finder badges and menu](/using-drives/#finder-badges-and-menu). Each copy goes in the same folder and gets the name that Finder uses: "report copy.pdf", then "report copy 2.pdf". UnlocalFS sends a notification when the copies are ready, and they show in Finder a few seconds later.
+**Duplicate on Server** tells your storage to copy the file itself. Nothing downloads to your Mac and nothing uploads from it.
+
+Right-click files in a connected drive and choose **Duplicate on Server**. This item needs the UnlocalFS Finder extension; see [Finder badges and menu](/using-drives/#finder-badges-and-menu).
+
+Each copy goes in the same folder and gets the name that Finder uses: "report copy.pdf", then "report copy 2.pdf". UnlocalFS sends a notification when the copies are ready, and they show in Finder a few seconds later.
 
 - Duplicate on Server works on Amazon S3, other S3-compatible storage, Google Cloud Storage, and Google Drive, also when the drive is encrypted.
 - It is not available for SFTP drives, because the server cannot copy files for UnlocalFS. It is not available for read-only drives.

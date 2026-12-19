@@ -10,7 +10,9 @@ description: Where credentials and files are stored.
 
 ## Google Cloud Storage
 
-UnlocalFS uses your Google sign-in or the service-account key you import to authenticate with Google and access the bucket and folder you configure. Google sign-in asks for one permission, `https://www.googleapis.com/auth/devstorage.read_write`: read and write access to Cloud Storage. UnlocalFS does not ask for your name, email address, or other Google Account data.
+UnlocalFS uses your Google sign-in or the service-account key you import to authenticate with Google and access the bucket and folder you configure.
+
+Google sign-in asks for one permission, `https://www.googleapis.com/auth/devstorage.read_write`: read and write access to Cloud Storage. UnlocalFS does not ask for your name, email address, or other Google Account data.
 
 **Data accessed.** File and folder names, metadata (size, dates, and content type), and file contents in the bucket and folder you configure, and the access and refresh tokens that Google gives at sign-in.
 
@@ -24,7 +26,9 @@ UnlocalFS uses your Google sign-in or the service-account key you import to auth
 
 ## Google Drive
 
-UnlocalFS uses your Google sign-in to access the files and folders that UnlocalFS makes in your Google Drive. Google sign-in asks for one permission, `https://www.googleapis.com/auth/drive.file`: access to the Drive files that UnlocalFS made. UnlocalFS cannot see your other Drive files. It does not ask for your name, email address, or other Google Account data.
+UnlocalFS uses your Google sign-in to access the files and folders that UnlocalFS makes in your Google Drive.
+
+Google sign-in asks for one permission, `https://www.googleapis.com/auth/drive.file`: access to the Drive files that UnlocalFS made. UnlocalFS cannot see your other Drive files. It does not ask for your name, email address, or other Google Account data.
 
 **Data accessed.** File and folder names, metadata (size, dates, and content type), and file contents of the files that UnlocalFS made; the access and refresh tokens that Google gives at sign-in; and your Google Drive permission ID, a number that identifies your account in Drive. UnlocalFS reads the permission ID at sign-in only to check that **Sign In Again…** uses the same account.
 

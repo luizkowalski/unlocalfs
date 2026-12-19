@@ -3,7 +3,9 @@ title: Google Drive
 description: Connect a Google Drive folder with your Google account.
 ---
 
-UnlocalFS shows a folder in your Google Drive as a drive in Finder. It asks Google only for access to the files that UnlocalFS makes. A new folder starts empty. Files made outside UnlocalFS do not show in the drive.
+UnlocalFS shows a folder in your Google Drive as a drive in Finder. It asks Google only for access to the files that UnlocalFS makes.
+
+A new folder starts empty. Files made outside UnlocalFS do not show in the drive.
 
 ## Connect Google Drive
 
@@ -23,14 +25,21 @@ If the folder does not exist, UnlocalFS makes it when you copy the first file in
 
 ## Sign in again
 
-If Google ends the sign-in, for example because you removed access in your Google account, waiting uploads fail and the drive shows **Needs Google sign-in**. Click **Sign In Again…** on the drive page and choose the same Google account. The drive stays connected, and waiting uploads resume.
+If Google ends the sign-in, for example because you removed access in your Google account, waiting uploads fail and the drive shows **Needs Google sign-in**.
 
-If no uploads wait, Finder can show read errors without a sign-in notice. Disconnect and connect the drive. UnlocalFS then asks you to sign in again.
+Click **Sign In Again…** on the drive page and choose the same Google account. The drive stays connected, and waiting uploads resume.
 
-On the drive page, **Sign In Again…** rejects a different Google account and keeps the saved sign-in. In the connection editor, you cannot save a different Google account for an existing connection. Its files are in the original account.
+If no uploads wait, Finder can show read errors without a sign-in notice.
+
+Disconnect and connect the drive. UnlocalFS then asks you to sign in again.
+
+- On the drive page, **Sign In Again…** rejects a different Google account and keeps the saved sign-in.
+- In the connection editor, you cannot save a different Google account for an existing connection. Its files are in the original account.
 
 ## Remove access
 
-Removing the connection deletes the sign-in from your Mac. It does not remove the access UnlocalFS has in your Google account, and it does not delete your files in Google Drive. To remove the access, open [Third-party apps & services](https://myaccount.google.com/connections) in your Google account and remove UnlocalFS.
+Removing the connection deletes the sign-in from your Mac. It does not remove the access UnlocalFS has in your Google account, and it does not delete your files in Google Drive.
+
+To remove the access, open [Third-party apps & services](https://myaccount.google.com/connections) in your Google account and remove UnlocalFS.
 
 Share links are not available for Google Drive connections.

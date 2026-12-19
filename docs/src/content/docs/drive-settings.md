@@ -15,9 +15,17 @@ Open a connection’s **Settings** tab. You can edit a drive while it is disconn
 
 ## Encryption
 
-**Encrypt files** is off by default. Enable it when adding a drive to encrypt file contents and names before upload. Enter and confirm an encryption password.
+**Encrypt files** is off by default.
 
-You cannot change this option after saving a new drive. Keep the password somewhere safe: losing it means losing access to the encrypted files. Read the [encryption guide](/encryption/) before using it.
+Enable it when adding a drive to encrypt file contents and names before upload. Enter and confirm an encryption password.
+
+You cannot change this option after saving a new drive.
+
+:::caution
+Keep the password somewhere safe: losing it means losing access to the encrypted files.
+:::
+
+Read the [encryption guide](/encryption/) before using it.
 
 ## Amazon S3
 
@@ -55,11 +63,17 @@ Files you open are cached in `~/Library/Application Support/UnlocalFS/cache`.
 | Cache limit | 1 GB | 128 MB, 512 MB, 1 GB, 5 GB, 10 GB, 50 GB |
 | Keep free on disk | Not set | Not set, 1 GB, 5 GB, 10 GB, 20 GB |
 
-**Cache limit** sets the target maximum size for this drive’s cache. Increase it if you often reopen large files and have disk space available. Files you have not opened for the longest time are removed first.
+**Cache limit** sets the target maximum size for this drive’s cache.
+
+Increase it if you often reopen large files and have disk space available. Files you have not opened for the longest time are removed first.
 
 **Keep free on disk** lets the cache remove older files to keep the selected amount of local disk space available. Enable it if local disk space is limited.
 
-Open files and pending uploads stay in the cache. These limits are not hard caps: the cache can exceed them while files are in use or waiting to upload. Never delete the cache while uploads are pending.
+Open files and pending uploads stay in the cache. These limits are not hard caps: the cache can exceed them while files are in use or waiting to upload.
+
+:::caution
+Never delete the cache while uploads are pending.
+:::
 
 ## Advanced
 
@@ -69,13 +83,31 @@ Open files and pending uploads stay in the cache. These limits are not hard caps
 | Parallel transfers | 4 | 1, 2, 4, 8, 16, 32 |
 | Multi-connection uploads | Off | On, Off. Shown only for SFTP drives. |
 
-**Bandwidth limit** limits uploads and downloads for this drive. Leave it off for no configured limit. Lower it when transfers compete with other work on your network. Values are in megabytes per second, not megabits per second.
+**Bandwidth limit** limits uploads and downloads for this drive.
 
-**Parallel transfers** controls how many files can transfer at once. Start with the default. Lower it to reduce concurrent transfers, or try a higher value for workloads with many files. More transfers do not guarantee higher throughput.
+- Leave it off for no configured limit.
+- Lower it when transfers compete with other work on your network.
+- Values are in megabytes per second, not megabits per second.
 
-**Multi-connection uploads** sends each file of 256 MiB or more over 4 connections at once. Each connection writes a different part of the file. On a distant server, this can make large uploads about twice as fast. On a nearby server or a slow link, it does not help. Smaller files always use one connection. The drive keeps its cache when you turn the option on or off.
+**Parallel transfers** controls how many files can transfer at once.
 
-Some SFTP servers do not let several connections write to one file, for example some gateways to cloud storage. On these servers, small files upload, but each large upload fails with "the server may not support multi-thread uploads" and tries again. The drive cannot disconnect while an upload fails, and you can change settings only when the drive is disconnected. To turn the option off:
+- Start with the default.
+- Lower it to reduce concurrent transfers, or try a higher value for workloads with many files.
+- More transfers do not guarantee higher throughput.
+
+**Multi-connection uploads** sends each file of 256 MiB or more over 4 connections at once. Each connection writes a different part of the file.
+
+- On a distant server, this can make large uploads about twice as fast.
+- On a nearby server or a slow link, it does not help.
+- Smaller files always use one connection.
+
+The drive keeps its cache when you turn the option on or off.
+
+Some SFTP servers do not let several connections write to one file, for example some gateways to cloud storage.
+
+On these servers, small files upload, but each large upload fails with "the server may not support multi-thread uploads" and tries again.
+
+The drive cannot disconnect while an upload fails, and you can change settings only when the drive is disconnected. To turn the option off:
 
 1. Copy each file that cannot upload from the drive to a folder on your Mac.
 2. In **Activity**, click ⓧ next to each of these files to stop its upload. This deletes the file from the drive.
