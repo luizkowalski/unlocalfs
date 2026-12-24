@@ -10,7 +10,6 @@ import UserNotifications
 @main struct UnlocalFSApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @Environment(\.openWindow) private var openWindow
-    @State private var menuBar: DriveMenuBar?
     @FocusedValue(\.isEditingSearch) private var isEditingSearch
     @AppStorage(AppDelegate.showsMenuBarExtraKey) private var showsMenuBarExtra = true
 
@@ -60,9 +59,9 @@ import UserNotifications
         }
         .onChange(of: showsMenuBarExtra, initial: true) {
             if showsMenuBarExtra {
-                menuBar = DriveMenuBar(model: model, openWindow: openWindow)
+                delegate.menuBar = DriveMenuBar(model: model, openWindow: openWindow)
             } else {
-                menuBar = nil
+                delegate.menuBar = nil
                 NSApp.setActivationPolicy(.regular)
             }
         }
@@ -118,6 +117,7 @@ import UserNotifications
     let dependencies = AppDependencies.live()
     var model: AppViewModel { dependencies.model }
     var viewModels: ViewModelFactory { dependencies.viewModels }
+    var menuBar: DriveMenuBar?
     private var checkingQuit = false
     private let pathMonitor = NWPathMonitor()
     private var finderPort: FinderSyncPort?
