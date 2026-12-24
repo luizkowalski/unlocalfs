@@ -2,8 +2,13 @@ import AppKit
 import SwiftUI
 import UnlocalFSPresentation
 
+final class MenuBarIconView: NSHostingView<MenuBarIcon> {
+    override func hitTest(_: NSPoint) -> NSView? { nil }
+}
+
 struct MenuBarIcon: View {
-    let activity: AppViewModel.Activity
+    let model: AppViewModel
+    private var activity: AppViewModel.Activity { model.activity }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var angle = 0.0
 

@@ -35,6 +35,20 @@ import UnlocalFSTestSupport
         }
     }
 
+    @Test func menuSearchLeavesTheSidebarAndSelectionAlone() throws {
+        let app = try appWithUnlocals()
+        app.openSearch()
+        app.searchQuery = "Backups"
+        app.submitSearch()
+
+        let matches = app.connections(matching: "lab")
+
+        #expect(matches.map(\.name) == ["Homelab", "Homelab Media"])
+        #expect(app.connections(matching: "").map(\.id) == app.connections.map(\.id))
+        #expect(app.visibleConnections.map(\.name) == ["Backups"])
+        #expect(app.selected?.name == "Backups")
+    }
+
     @Test func fieldClosesOnEscOrWhenEmptyAndUnfocused() throws {
         let app = try appWithUnlocals()
 
