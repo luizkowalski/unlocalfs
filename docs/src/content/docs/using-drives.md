@@ -117,6 +117,8 @@ Each drive in the menu shows its provider icon. The submenu of an encrypted driv
 
 Closing the window removes UnlocalFS from the Dock and keeps it in the menu bar, where you can connect, disconnect, and open drives. Choose **Open UnlocalFS** to show the window and Dock icon again.
 
+Each drive shows its status next to its name. Green means connected. Blue means the drive is busy or uploading files. The upload count includes files waiting to upload. Orange means the drive needs attention. Gray appears while UnlocalFS checks a drive or when it is disconnected or ejected.
+
 Click the menu bar icon and type part of a drive name in **Search drives**. For example, `cafe` finds **Café**. Clear the field or reopen the menu to see all drives. The sidebar search stays separate.
 
 **Disconnect All Drives** applies to every connected drive, including drives hidden by the search.

@@ -7,8 +7,11 @@ import UnlocalFSPresentation
     private let model: AppViewModel
     private let showMain: () -> Void
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let field = DriveSearchField(frame: .zero)
     private let noMatches = NSMenuItem(title: String(localized: "No matching drives"), action: nil, keyEquivalent: "")
+    private let disconnect = NSMenuItem(title: String(localized: "Disconnect All Drives"), action: #selector(disconnectAll), keyEquivalent: "")
     private var drives: [UUID: NSMenuItem] = [:]
+    private var observingStatuses = false
 
     init(model: AppViewModel, openWindow: OpenWindowAction) {
         self.model = model
@@ -17,6 +20,10 @@ import UnlocalFSPresentation
             NSApp.bringToFront()
         }
         super.init()
+        field.placeholderString = String(localized: "Search drives")
+        field.autoresizingMask = [.width]
+        field.delegate = self
+        disconnect.target = self
         if let button = item.button {
             let icon = MenuBarIconView(rootView: MenuBarIcon(model: model, button: button))
             icon.frame = button.bounds
@@ -41,9 +48,8 @@ import UnlocalFSPresentation
             addDrives(to: menu)
         }
         menu.addItem(.separator())
-        let disconnect = menu.addItem(withTitle: String(localized: "Disconnect All Drives"), action: #selector(disconnectAll), keyEquivalent: "")
-        disconnect.target = self
-        disconnect.isEnabled = model.canDisconnectAll
+        menu.addItem(disconnect)
+        updateStatuses()
         menu.addItem(.separator())
         model.syncOpensAtLogin()
         let login = menu.addItem(withTitle: String(localized: "Open at Login"), action: #selector(toggleLogin), keyEquivalent: "")
@@ -55,10 +61,8 @@ import UnlocalFSPresentation
     private func addDrives(to menu: NSMenu) {
         let container = NSView(frame: NSRect(x: 0, y: 0, width: 240, height: 34))
         container.autoresizingMask = [.width]
-        let field = DriveSearchField(frame: container.bounds.insetBy(dx: 8, dy: 5))
-        field.placeholderString = String(localized: "Search drives")
-        field.autoresizingMask = [.width]
-        field.delegate = self
+        field.frame = container.bounds.insetBy(dx: 8, dy: 5)
+        field.stringValue = ""
         container.addSubview(field)
         let search = NSMenuItem()
         search.view = container
@@ -83,8 +87,33 @@ import UnlocalFSPresentation
         menu.addItem(noMatches)
     }
 
-    func controlTextDidChange(_ notification: Notification) {
-        guard let field = notification.object as? NSSearchField else { return }
+    private func updateStatuses() {
+        if observingStatuses { return renderStatuses() }
+        observingStatuses = true
+        withObservationTracking(renderStatuses) { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                self.observingStatuses = false
+                if self.field.window != nil { self.updateStatuses() }
+            }
+        }
+    }
+
+    private func renderStatuses() {
+        disconnect.isEnabled = model.canDisconnectAll
+        let titles = model.connections.map { DriveMenuTitle(name: $0.name, condition: model.driveStatus($0)) }
+        let width = max(235, titles.map(\.width).max() ?? 0)
+        for (connection, title) in zip(model.connections, titles) {
+            guard let row = drives[connection.id] else { continue }
+            let aligned = title.aligned(to: width)
+            if row.attributedTitle == aligned { continue }
+            row.attributedTitle = aligned
+            row.toolTip = title.toolTip
+            row.setAccessibilityLabel(title.accessibilityLabel)
+        }
+    }
+
+    func controlTextDidChange(_: Notification) {
         let matches = Set(model.connections(matching: field.stringValue).map(\.id))
         for (id, row) in drives { row.isHidden = !matches.contains(id) }
         noMatches.isHidden = !matches.isEmpty

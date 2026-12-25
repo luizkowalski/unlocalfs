@@ -57,12 +57,11 @@ public extension AppViewModel {
         canToggle(connection) && !isActive(connection)
     }
 
-    func driveStatus(_ connection: Connection) -> (text: String, indicator: Indicator) {
-        let condition = DriveCondition(
+    func driveStatus(_ connection: Connection) -> DriveCondition {
+        DriveCondition(
             statuses[connection.id], busy: busy.contains(connection.id), hasError: errors[connection.id] != nil,
             offline: isOffline(connection),
         )
-        return (condition.statusText, condition.indicator)
     }
 
     func needsReconnect(_ connection: Connection) -> Bool {

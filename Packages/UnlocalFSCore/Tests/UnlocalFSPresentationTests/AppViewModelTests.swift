@@ -96,6 +96,7 @@ import UnlocalFSTestSupport
         await app.refresh()
 
         #expect(app.driveStatus(connection).indicator == .attention)
+        #expect(app.driveStatus(connection) == .uploadFailed)
         #expect(app.driveStatus(connection).text == String(localized: .uploadNeedsAttention))
         #expect(app.uploadFailure(connection)?.uploadError == "AccessDenied: Access Denied")
         #expect(desktop.notifications.map(\.id) == ["uploads-failed-\(connection.id)"])
@@ -160,11 +161,14 @@ import UnlocalFSTestSupport
 
     @Test func uploadsInProgressAreNotReportedAsFailed() async throws {
         let connection = Connection.s3()
-        try fixture.serve(connection, queued: 1)
-        try fixture.queue(#"{"name":"a.dmg","id":1,"size":4096,"expiry":-1,"tries":1,"uploading":true}"#)
+        try fixture.serve(connection, queued: 3)
         let desktop = TestDesktopServices(paths: fixture.paths)
         let app = fixture.app(desktop: desktop)
 
+        await app.refresh()
+        #expect(app.driveStatus(connection) == .uploading(count: 3, isMounted: false))
+
+        try fixture.queue(#"{"name":"a.dmg","id":1,"size":4096,"expiry":-1,"tries":1,"uploading":true}"#)
         await app.refresh()
 
         #expect(app.driveStatus(connection).text == String(localized: .uploadsPending(1)))
