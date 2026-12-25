@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import UnlocalFSDomain
-import UnlocalFSPresentation
+@testable import UnlocalFSPresentation
 import UnlocalFSTestSupport
 
 @MainActor final class AppSearchTests {
@@ -24,14 +24,16 @@ import UnlocalFSTestSupport
 
         let expectations = [
             ("homelab", ["Homelab", "Homelab Media"]),
+            ("  Homelab Media ", ["Homelab Media"]),
             ("CAFE", ["Café"]),
+            ("  ", ["Backups", "Café", "Homelab", "Homelab Media"]),
             ("", ["Backups", "Café", "Homelab", "Homelab Media"]),
             ("zzz", []),
         ]
         for (query, names) in expectations {
             app.searchQuery = query
             #expect(app.visibleConnections.map(\.name) == names, "query “\(query)”")
-            #expect(app.showsTraffic == query.isEmpty, "query “\(query)”")
+            #expect(app.showsTraffic == query.allSatisfy(\.isWhitespace), "query “\(query)”")
         }
     }
 
@@ -47,6 +49,62 @@ import UnlocalFSTestSupport
         #expect(app.connections(matching: "").map(\.id) == app.connections.map(\.id))
         #expect(app.visibleConnections.map(\.name) == ["Backups"])
         #expect(app.selected?.name == "Backups")
+    }
+
+    @Test func searchMatchesTheProviderAndItsStorageDetails() throws {
+        let archive = Connection.s3(name: "Archive", endpoint: "https://café.example.org:9000", bucket: "reports", folder: "annual") {
+            $0.provider = .aws
+        }
+        let cloud = Connection.gcs(name: "Cloud") {
+            $0.bucket = "invoices"
+            $0.folder = "paid"
+        }
+        let photos = Connection.googleDrive(name: "Photos", folder: "Viagens/Verão")
+        let server = Connection.sftp { $0.sftp.remotePath = "/srv/music" }
+        for drive in [archive, cloud, photos, server] { try fixture.repository.save(drive, credentials: Credentials()) }
+        let app = fixture.app()
+
+        for (query, drive) in [
+            ("AWS", archive), ("amazon s3", archive), ("cafe.example", archive), ("xn--caf-dma", archive), ("reports/annual", archive),
+            ("GCS", cloud), ("google cloud", cloud), ("invoices", cloud), ("paid", cloud),
+            ("google drive", photos), ("verao", photos),
+            ("sftp", server), ("FILES.example", server), ("/srv/music", server),
+        ] {
+            app.searchQuery = query
+            #expect(app.visibleConnections == [drive], "query “\(query)”")
+        }
+    }
+
+    @Test func searchIgnoresInactiveProviderFieldsAndEndpointSecrets() throws {
+        let drive = Connection.s3(endpoint: "https://user:secret@objects.example.org/?token=private") {
+            $0.sftp.host = "old.server"
+        }
+        try fixture.repository.save(drive, credentials: Credentials.s3())
+        let app = fixture.app()
+
+        #expect(app.connections(matching: "objects") == [drive])
+        for query in ["old.server", "https", "secret", "private"] {
+            #expect(app.connections(matching: query).isEmpty, "query “\(query)”")
+        }
+    }
+
+    @Test func menuReturnTargetsTheFirstVisibleDriveWithoutSkippingAnUnavailablePin() async throws {
+        let first = Connection.sftp(name: "Home")
+        let media = Connection.sftp(name: "Media")
+        for drive in [first, media] { try fixture.repository.save(drive, credentials: Credentials()) }
+        let app = fixture.app()
+        await app.refresh()
+        app.statuses[first.id]?.isMounted = true
+
+        #expect(app.menuSearchResult(matching: "") == nil)
+        #expect(app.menuSearchResult(matching: "  ") == nil)
+        #expect(app.menuSearchResult(matching: "unknown") == nil)
+        #expect(app.menuSearchResult(matching: " sftp ") == first)
+        app.togglePin(media)
+        #expect(app.menuSearchResult(matching: "sftp") == media)
+
+        app.edit(media)
+        #expect(app.menuSearchResult(matching: "sftp") == nil)
     }
 
     @Test func pinnedMatchesComeFirstWithoutChangingTheSearchOrSelection() throws {
@@ -80,10 +138,11 @@ import UnlocalFSTestSupport
         app.closeSearchIfEmpty()
         #expect(app.isSearching)
 
-        app.searchQuery = ""
+        app.searchQuery = "  "
         #expect(app.isSearching)
         app.closeSearchIfEmpty()
         #expect(!app.isSearching)
+        #expect(app.searchQuery.isEmpty)
 
         app.openSearch()
         app.searchQuery = "ho"

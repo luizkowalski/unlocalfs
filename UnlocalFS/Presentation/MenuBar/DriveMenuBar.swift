@@ -122,6 +122,16 @@ import UnlocalFSPresentation
     func control(_ control: NSControl, textView _: NSTextView, doCommandBy command: Selector) -> Bool {
         switch command {
         case #selector(NSResponder.insertNewline(_:)):
+            guard let connection = model.menuSearchResult(matching: field.stringValue) else { return true }
+            item.menu?.cancelTracking()
+            if model.canOpen(connection) {
+                model.openDrive(connection)
+            } else {
+                Task { [model, showMain] in
+                    await model.activate(connection)
+                    if model.needsMainWindow(connection) { showMain() }
+                }
+            }
             return true
         case #selector(NSResponder.moveDown(_:)):
             if noMatches.isHidden { control.window?.makeFirstResponder(nil) }

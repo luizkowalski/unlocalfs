@@ -2,8 +2,12 @@ import Foundation
 import UnlocalFSDomain
 
 public extension AppViewModel {
+    internal func canActivate(_ connection: Connection) -> Bool {
+        canToggle(connection) && (canOpen(connection) || !isActive(connection) || needsReconnect(connection))
+    }
+
     func activate(_ connection: Connection) async {
-        if canOpen(connection) || !isActive(connection) || needsReconnect(connection) {
+        if canActivate(connection) {
             await connect(connection, opensFinder: true)
         }
     }

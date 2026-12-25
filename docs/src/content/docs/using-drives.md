@@ -125,7 +125,9 @@ Closing the window removes UnlocalFS from the Dock and keeps it in the menu bar,
 
 Each drive shows its status next to its name. Green means connected. Blue means the drive is busy or uploading files. The upload count includes files waiting to upload. Orange means the drive needs attention. Gray appears while UnlocalFS checks a drive or when it is disconnected or ejected.
 
-Click the menu bar icon and type part of a drive name in **Search drives**. For example, `cafe` finds **Café**. Clear the field or reopen the menu to see all drives. The sidebar search stays separate.
+Click the menu bar icon and type in **Search drives**. In both the menu bar and sidebar, you can search by drive name, provider, bucket, hostname, or remote folder. Search ignores spaces at the start and end of your query. For example, `cafe` finds **Café** and `sftp` finds your SFTP drives. Clear the field or reopen the menu to see all drives. The sidebar search stays separate.
+
+Press **Return** in the menu bar search field to open the first result in Finder. Pinned matches come first. UnlocalFS connects or reconnects the drive if needed. If the field is blank, there are no matches, or the first drive is unavailable, Return does nothing.
 
 **Disconnect All Drives** applies to every connected drive, including drives hidden by the search.
 
@@ -158,10 +160,10 @@ If the app closes unexpectedly, the drives keep running and the app picks them u
 | Open the selected drive in Finder | ⌘O |
 | Refresh the selected drive’s files | ⌘R |
 | Show or hide the inspector | ⌃⌘I |
-| Search the sidebar by name | ⌘F |
+| Search drives in the sidebar | ⌘F |
 | Settings | ⌘, |
 
-Press **Return** in the search field to move to the list, then **Return** again to connect the selected drive. Press **Esc** to close the search. Connecting a drive also closes it.
+Press **Return** in the sidebar search field to move to the list, then **Return** again to connect or open the selected drive. Press **Esc** to close the search. Connecting a drive also closes it.
 
 Use the **Drive** menu to connect, disconnect, open, or refresh the selected drive. Right-click a drive in the sidebar to see its available commands. In the drive toolbar, choose **More** to pin or unpin the drive, edit, duplicate, or delete its connection, or show its log.
 
