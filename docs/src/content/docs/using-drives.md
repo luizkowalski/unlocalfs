@@ -117,6 +117,10 @@ Each drive in the menu shows its provider icon. The submenu of an encrypted driv
 
 Closing the window removes UnlocalFS from the Dock and keeps it in the menu bar, where you can connect, disconnect, and open drives. Choose **Open UnlocalFS** to show the window and Dock icon again.
 
+Click the menu bar icon and type part of a drive name in **Search drives**. For example, `cafe` finds **Café**. Clear the field or reopen the menu to see all drives. The sidebar search stays separate.
+
+**Disconnect All Drives** applies to every connected drive, including drives hidden by the search.
+
 To hide the menu-bar icon, turn off **Show in menu bar** in **UnlocalFS → Settings**. UnlocalFS then stays in the Dock after you close the window.
 
 The menu-bar icon:

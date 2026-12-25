@@ -3,7 +3,11 @@ import UnlocalFSDomain
 
 public extension AppViewModel {
     var visibleConnections: [Connection] {
-        searchQuery.isEmpty ? connections : connections.filter { $0.name.localizedStandardContains(searchQuery) }
+        connections(matching: searchQuery)
+    }
+
+    func connections(matching query: String) -> [Connection] {
+        query.isEmpty ? connections : connections.filter { $0.name.localizedStandardContains(query) }
     }
 
     var showsTraffic: Bool { searchQuery.isEmpty }

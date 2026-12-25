@@ -756,6 +756,16 @@
         }
       }
     },
+    "Disconnect All Drives" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desconectar todas as unidades"
+          }
+        }
+      }
+    },
     "Disconnect all drives before quitting?" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1415,6 +1425,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nenhuma unidade ainda"
+          }
+        }
+      }
+    },
+    "No matching drives" : {
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma unidade encontrada"
           }
         }
       }

@@ -2,15 +2,21 @@ import AppKit
 import SwiftUI
 import UnlocalFSPresentation
 
+final class MenuBarIconView: NSHostingView<MenuBarIcon> {
+    override func hitTest(_: NSPoint) -> NSView? { nil }
+}
+
 struct MenuBarIcon: View {
-    let activity: AppViewModel.Activity
+    let model: AppViewModel
+    weak var button: NSStatusBarButton?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var angle = 0.0
 
+    private var activity: AppViewModel.Activity { model.activity }
+
     var body: some View {
         Image(nsImage: image)
-            .accessibilityLabel("UnlocalFS")
-            .accessibilityValue(accessibilityValue)
+            .onChange(of: activity, initial: true) { button?.setAccessibilityValue(accessibilityValue) }
             .task(id: animatesUploads) {
                 guard animatesUploads else { return }
                 while !Task.isCancelled {
@@ -33,12 +39,12 @@ struct MenuBarIcon: View {
         }
     }
 
-    private var accessibilityValue: Text {
+    private var accessibilityValue: String {
         switch activity {
-        case .idle: Text("No drives connected")
-        case .connected: Text("Connected")
-        case .uploading: Text("Uploading")
-        case .downloading: Text("Downloading")
+        case .idle: String(localized: "No drives connected")
+        case .connected: String(localized: "Connected")
+        case .uploading: String(localized: "Uploading")
+        case .downloading: String(localized: "Downloading")
         }
     }
 
