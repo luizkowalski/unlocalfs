@@ -155,6 +155,7 @@ If the app closes unexpectedly, the drives keep running and the app picks them u
 | Edit the selected connection | ⌘I |
 | Duplicate the selected connection | ⌘D |
 | Delete the selected connection | ⌘⌫ |
+| Select a drive by its position in the sidebar | ⌘1–⌘9 |
 | Connect the selected drive | ⌘K |
 | Disconnect the selected drive | ⌘E |
 | Open the selected drive in Finder | ⌘O |
@@ -162,6 +163,8 @@ If the app closes unexpectedly, the drives keep running and the app picks them u
 | Show or hide the inspector | ⌃⌘I |
 | Search drives in the sidebar | ⌘F |
 | Settings | ⌘, |
+
+The number shortcuts follow the first nine drives in the sidebar, with pinned drives first. Traffic does not count. When you search, **⌘1** selects the first match. Selecting a drive leaves its connection unchanged.
 
 Press **Return** in the sidebar search field to move to the list, then **Return** again to connect or open the selected drive. Press **Esc** to close the search. Connecting a drive also closes it.
 

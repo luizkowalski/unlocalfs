@@ -16,6 +16,12 @@ struct MainView: View {
             detail
         }
         .frame(minWidth: 720, minHeight: 680)
+        .onKeyPress(characters: .decimalDigits) { press in
+            guard press.modifiers == .command, let number = press.key.character.wholeNumberValue,
+                  model.selectDrive(number: number) else { return .ignored }
+            listFocused = true
+            return .handled
+        }
         .task {
             let traffic = viewModels.makeTraffic()
             traffic.reload()

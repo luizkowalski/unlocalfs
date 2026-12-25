@@ -6,6 +6,12 @@ public extension AppViewModel {
         connections(matching: searchQuery)
     }
 
+    func selectDrive(number: Int) -> Bool {
+        guard (1 ... 9).contains(number), let drive = visibleConnections.dropFirst(number - 1).first else { return false }
+        selection = .drive(drive.id)
+        return true
+    }
+
     func connections(matching query: String) -> [Connection] {
         let term = query.driveSearchTerm
         return term.isEmpty ? orderedConnections : orderedConnections.filter { $0.matchesSearch(term) }

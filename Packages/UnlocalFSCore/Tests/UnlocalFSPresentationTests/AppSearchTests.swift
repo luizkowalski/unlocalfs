@@ -130,6 +130,32 @@ import UnlocalFSTestSupport
         #expect(app.selected == media)
     }
 
+    @Test func numberShortcutsFollowTheFirstNineVisibleDrives() throws {
+        let archives = (1 ... 9).map { Connection.s3(name: "Archive \($0)") }
+        let server = Connection.sftp(name: "Work")
+        for drive in archives + [server] { try fixture.repository.save(drive, credentials: Credentials()) }
+        let app = fixture.app()
+        app.togglePin(server)
+
+        app.selection = .traffic
+        #expect(app.selectDrive(number: 1))
+        #expect(app.selected == server)
+        #expect(app.selectDrive(number: 9))
+        #expect(app.selected == archives[7])
+        #expect(!app.selectDrive(number: 10))
+        #expect(app.selected == archives[7])
+
+        app.searchQuery = "archive 9"
+        #expect(app.selectDrive(number: 1))
+        #expect(app.selected == archives.last)
+        #expect(!app.selectDrive(number: 2))
+        #expect(app.selected == archives.last)
+
+        app.closeSearch()
+        #expect(app.selectDrive(number: 1))
+        #expect(app.selected == server)
+    }
+
     @Test func fieldClosesOnEscOrWhenEmptyAndUnfocused() throws {
         let app = try appWithUnlocals()
 
