@@ -49,6 +49,58 @@ import UnlocalFSTestSupport
         #expect(app.selected?.name == "Backups")
     }
 
+    @Test func searchMatchesTheProviderAndItsStorageDetails() throws {
+        let archive = Connection.s3(name: "Archive", endpoint: "https://objects.example.org:9000", bucket: "reports", folder: "annual") { $0.provider = .aws }
+        let cloud = Connection.gcs(name: "Cloud") {
+            $0.bucket = "invoices"
+            $0.folder = "paid"
+        }
+        let photos = Connection.googleDrive(name: "Photos", folder: "Viagens/Verão")
+        let server = Connection.sftp { $0.sftp.remotePath = "/srv/music" }
+        for drive in [archive, cloud, photos, server] { try fixture.repository.save(drive, credentials: Credentials()) }
+        let app = fixture.app()
+
+        for (query, drive) in [
+            ("AWS", archive), ("amazon s3", archive), ("objects.example", archive), ("reports/annual", archive),
+            ("GCS", cloud), ("google cloud", cloud), ("invoices", cloud), ("paid", cloud),
+            ("google drive", photos), ("verao", photos),
+            ("sftp", server), ("FILES.example", server), ("/srv/music", server),
+        ] {
+            app.searchQuery = query
+            #expect(app.visibleConnections == [drive], "query “\(query)”")
+        }
+    }
+
+    @Test func searchIgnoresInactiveProviderFieldsAndEndpointSecrets() throws {
+        let drive = Connection.s3(endpoint: "https://user:secret@objects.example.org/?token=private") {
+            $0.sftp.host = "old.server"
+        }
+        try fixture.repository.save(drive, credentials: Credentials.s3())
+        let app = fixture.app()
+
+        #expect(app.connections(matching: "objects") == [drive])
+        for query in ["old.server", "secret", "private"] {
+            #expect(app.connections(matching: query).isEmpty)
+        }
+    }
+
+    @Test func menuReturnTargetsTheFirstVisibleDriveWithoutSkippingAnUnavailablePin() async throws {
+        let first = Connection.sftp(name: "Home")
+        let media = Connection.sftp(name: "Media")
+        for drive in [first, media] { try fixture.repository.save(drive, credentials: Credentials()) }
+        let app = fixture.app()
+        await app.refresh()
+
+        #expect(app.menuSearchResult(matching: "") == nil)
+        #expect(app.menuSearchResult(matching: "unknown") == nil)
+        #expect(app.menuSearchResult(matching: "sftp") == first)
+        app.togglePin(media)
+        #expect(app.menuSearchResult(matching: "sftp") == media)
+
+        app.edit(media)
+        #expect(app.menuSearchResult(matching: "sftp") == nil)
+    }
+
     @Test func pinnedMatchesComeFirstWithoutChangingTheSearchOrSelection() throws {
         let app = try appWithUnlocals()
         let media = try #require(app.connections.first { $0.name == "Homelab Media" })
