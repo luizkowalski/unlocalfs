@@ -164,7 +164,7 @@ If the app closes unexpectedly, the drives keep running and the app picks them u
 | Search drives in the sidebar | ⌘F |
 | Settings | ⌘, |
 
-The number shortcuts follow the first nine drives in the sidebar, with pinned drives first. Traffic does not count. When you search, **⌘1** selects the first match. Selecting a drive leaves its connection unchanged.
+Hold **⌘** to show each drive's number in the sidebar. The number shortcuts follow the first nine drives in the sidebar, with pinned drives first. Traffic does not count. When you search, **⌘1** selects the first match. Selecting a drive leaves its connection unchanged.
 
 Press **Return** in the sidebar search field to move to the list, then **Return** again to connect or open the selected drive. Press **Esc** to close the search and return focus to the list. Connecting a drive also closes the search.
 

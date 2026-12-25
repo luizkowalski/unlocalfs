@@ -6,6 +6,9 @@ struct MainView: View {
     @Environment(AppViewModel.self) private var model
     @Environment(ViewModelFactory.self) private var viewModels
     @State private var traffic: TrafficViewModel?
+    @State private var isHoldingCommand = false
+    @State private var showsShortcuts = false
+    @FocusState private var windowFocused: Bool
     @FocusState private var listFocused: Bool
 
     var body: some View {
@@ -16,12 +19,21 @@ struct MainView: View {
             detail
         }
         .frame(minWidth: 720, minHeight: 680)
+        .focused($windowFocused)
         .onKeyPress(characters: .decimalDigits) { press in
             let modifiers = press.modifiers.subtracting([.capsLock, .numericPad])
             guard modifiers == .command, let number = press.key.character.wholeNumberValue,
                   model.selectDrive(number: number) else { return .ignored }
             listFocused = true
             return .handled
+        }
+        .onModifierKeysChanged(mask: [.command, .shift, .option, .control]) { _, modifiers in
+            isHoldingCommand = modifiers == .command
+        }
+        .task(id: isHoldingCommand) {
+            showsShortcuts = false
+            guard isHoldingCommand, await (try? Task.sleep(for: .milliseconds(300))) != nil else { return }
+            showsShortcuts = true
         }
         .task {
             let traffic = viewModels.makeTraffic()
@@ -77,7 +89,7 @@ struct MainView: View {
                 TrafficRow(viewModel: traffic).tag(AppViewModel.SidebarItem.traffic)
             }
             Section("Drives") {
-                ForEach(model.visibleConnections) { ConnectionRow(connection: $0) }
+                ForEach(model.visibleConnections) { ConnectionRow(connection: $0, showsShortcut: showsShortcuts && windowFocused) }
             }
         }
         .focused($listFocused)
@@ -131,6 +143,7 @@ struct MainView: View {
 private struct ConnectionRow: View {
     @Environment(AppViewModel.self) private var model
     let connection: Connection
+    let showsShortcut: Bool
 
     private var icon: some View {
         ProviderIcon(provider: connection.provider, size: 20)
@@ -163,9 +176,14 @@ private struct ConnectionRow: View {
             }
             .padding(.vertical, 4)
             Spacer(minLength: 0)
-            StatusIndicator(indicator: status.indicator, showsIdle: false)
-                .frame(width: 12)
-                .accessibilityHidden(true)
+            Group {
+                if showsShortcut, let number = model.shortcutNumber(connection) {
+                    Text(verbatim: "⌘\(number)").font(.caption).monospacedDigit().foregroundStyle(.secondary).fixedSize()
+                } else {
+                    StatusIndicator(indicator: status.indicator, showsIdle: false).frame(width: 12)
+                }
+            }
+            .accessibilityHidden(true)
         }
         .tag(AppViewModel.SidebarItem.drive(connection.id))
         .contextMenu {
