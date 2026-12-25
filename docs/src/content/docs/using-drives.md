@@ -163,7 +163,7 @@ If the app closes unexpectedly, the drives keep running and the app picks them u
 
 Press **Return** in the search field to move to the list, then **Return** again to connect the selected drive. Press **Esc** to close the search. Connecting a drive also closes it.
 
-The **Drive** menu has every command for the selected drive. Right-click a drive in the sidebar to see the commands that are available now. The **More** menu in the drive toolbar has the edit, duplicate, delete, and log commands.
+Use the **Drive** menu to connect, disconnect, open, or refresh the selected drive. Right-click a drive in the sidebar to see its available commands. In the drive toolbar, choose **More** to pin or unpin the drive, edit, duplicate, or delete its connection, or show its log.
 
 You can only edit or delete a drive while it is disconnected. The delete shortcut is disabled while you add or edit a connection.
 

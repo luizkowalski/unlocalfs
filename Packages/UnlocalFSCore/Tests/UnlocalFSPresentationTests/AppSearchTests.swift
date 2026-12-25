@@ -92,7 +92,7 @@ import UnlocalFSTestSupport
         #expect(app.searchQuery.isEmpty)
     }
 
-    @Test func deletingASearchResultSelectsTheRemainingMatchEvenWithHiddenPins() async throws {
+    @Test func deletingASearchResultPrefersRemainingMatchesThenPinnedDrives() async throws {
         let app = try appWithUnlocals()
         try app.togglePin(#require(app.connections.first { $0.name == "Café" }))
         app.openSearch()
@@ -102,6 +102,8 @@ import UnlocalFSTestSupport
         try await app.delete(#require(app.selected))
 
         #expect(app.selected?.name == "Homelab Media")
+        try await app.delete(#require(app.selected))
+        #expect(app.selected?.name == "Café")
     }
 
     @Test func submittingSelectsTheFirstMatchUnlessAMatchIsAlreadySelected() throws {

@@ -163,7 +163,9 @@ import UnlocalFSDomain
             pinnedDriveIDs.remove(connection.id)
             statuses[connection.id] = nil
             clearProblem(connection)
-            if selection != .traffic { selection = visibleConnections.first.map { .drive($0.id) } }
+            if selection == .drive(connection.id) {
+                selection = (visibleConnections.first ?? orderedConnections.first).map { .drive($0.id) }
+            }
         } catch { alert = AppAlert(String(localized: .driveNotDeleted(connection.name)), error) }
     }
 

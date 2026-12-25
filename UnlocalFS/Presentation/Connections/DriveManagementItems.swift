@@ -7,11 +7,8 @@ struct PinDriveButton: View {
     let connection: Connection
 
     var body: some View {
-        let pinned = model.isPinned(connection)
-        let title = pinned ? String(localized: "Unpin Drive") : String(localized: "Pin Drive")
-        Button(title, systemImage: pinned ? "pin.slash" : "pin") {
-            model.togglePin(connection)
-        }
+        let title = model.isPinned(connection) ? String(localized: "Unpin Drive") : String(localized: "Pin Drive")
+        Button(title) { model.togglePin(connection) }
     }
 }
 

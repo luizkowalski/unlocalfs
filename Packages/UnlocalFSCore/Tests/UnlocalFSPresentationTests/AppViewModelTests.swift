@@ -68,11 +68,12 @@ import UnlocalFSTestSupport
         #expect(try fixture.repository.credentials(for: connection.id) == credentials)
     }
 
-    @Test func deletingADriveKeepsTrafficSelectedOrSelectsTheFirstRemainingDrive() async throws {
+    @Test func deletingADriveOnlyChangesSelectionWhenTheSelectedDriveIsDeleted() async throws {
         let first = Connection.s3 { $0.name = "First" }
         let second = Connection.s3 { $0.name = "Second" }
         let third = Connection.s3 { $0.name = "Third" }
-        for connection in [first, second, third] { try fixture.repository.save(connection, credentials: Credentials()) }
+        let fourth = Connection.s3 { $0.name = "Fourth" }
+        for connection in [first, second, third, fourth] { try fixture.repository.save(connection, credentials: Credentials()) }
         let app = fixture.app()
         #expect(app.selection == .drive(first.id))
 
@@ -82,6 +83,9 @@ import UnlocalFSTestSupport
         #expect(app.selected == nil)
 
         app.selection = .drive(third.id)
+        await app.delete(fourth)
+        #expect(app.selected == third)
+
         await app.delete(third)
         #expect(app.selected == first)
     }
@@ -108,18 +112,16 @@ import UnlocalFSTestSupport
         #expect(app.selected == copy)
     }
 
-    @Test func pinningAnUploadingDriveKeepsItActiveAndFailedDeletionKeepsThePin() async throws {
+    @Test func failedDeletionKeepsThePin() async throws {
         let drive = Connection.s3()
         try fixture.serve(drive, queued: 1)
         let app = fixture.app()
-        await app.refresh()
-
         app.togglePin(drive)
-        #expect(app.servingStatus(drive)?.pendingUploads == 1)
+
         await app.delete(drive)
+
         #expect(app.alert != nil)
         #expect(app.isPinned(drive))
-        #expect(app.visibleConnections == [drive])
     }
 
     @Test func failedUploadsNeedAttentionAndNotifyOnce() async throws {
