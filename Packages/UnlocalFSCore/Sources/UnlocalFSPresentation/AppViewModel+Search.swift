@@ -6,6 +6,18 @@ public extension AppViewModel {
         connections(matching: searchQuery)
     }
 
+    func shortcutNumber(_ connection: Connection) -> Int? {
+        numberedDrives.firstIndex { $0.id == connection.id }.map { $0 + 1 }
+    }
+
+    func selectDrive(number: Int) -> Bool {
+        guard let drive = numberedDrives.first(where: { shortcutNumber($0) == number }) else { return false }
+        selection = .drive(drive.id)
+        return true
+    }
+
+    private var numberedDrives: ArraySlice<Connection> { visibleConnections.prefix(9) }
+
     func connections(matching query: String) -> [Connection] {
         let term = query.driveSearchTerm
         return term.isEmpty ? orderedConnections : orderedConnections.filter { $0.matchesSearch(term) }

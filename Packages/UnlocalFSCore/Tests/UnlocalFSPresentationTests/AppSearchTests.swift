@@ -130,6 +130,52 @@ import UnlocalFSTestSupport
         #expect(app.selected == media)
     }
 
+    @Test func numberShortcutsFollowTheFirstNineVisibleDrives() throws {
+        let archives = (1 ... 9).map { Connection.s3(name: "Archive \($0)") }
+        let server = Connection.sftp(name: "Work")
+        for drive in archives + [server] { try fixture.repository.save(drive, credentials: Credentials()) }
+        let app = fixture.app()
+        app.togglePin(server)
+
+        app.selection = .traffic
+        #expect(!app.selectDrive(number: 0))
+        #expect(app.selection == .traffic)
+        #expect(app.selectDrive(number: 1))
+        #expect(app.selected == server)
+        #expect(app.selectDrive(number: 9))
+        #expect(app.selected == archives[7])
+        #expect(!app.selectDrive(number: 10))
+        #expect(app.selected == archives[7])
+
+        app.searchQuery = "archive 9"
+        #expect(app.selectDrive(number: 1))
+        #expect(app.selected == archives.last)
+        #expect(!app.selectDrive(number: 2))
+        #expect(app.selected == archives.last)
+
+        app.closeSearch()
+        #expect(app.selectDrive(number: 1))
+        #expect(app.selected == server)
+    }
+
+    @Test func shortcutNumbersMatchTheDrivesTheySelect() throws {
+        let archives = (1 ... 9).map { Connection.s3(name: "Archive \($0)") }
+        let server = Connection.sftp(name: "Work")
+        for drive in archives + [server] { try fixture.repository.save(drive, credentials: Credentials()) }
+        let app = fixture.app()
+        app.togglePin(server)
+
+        #expect(app.visibleConnections.map(app.shortcutNumber) == [1, 2, 3, 4, 5, 6, 7, 8, 9, nil])
+        for drive in app.visibleConnections.prefix(9) {
+            #expect(try app.selectDrive(number: #require(app.shortcutNumber(drive))))
+            #expect(app.selected == drive)
+        }
+
+        app.searchQuery = "archive 9"
+        #expect(app.shortcutNumber(archives[8]) == 1)
+        #expect(app.shortcutNumber(server) == nil)
+    }
+
     @Test func fieldClosesOnEscOrWhenEmptyAndUnfocused() throws {
         let app = try appWithUnlocals()
 
