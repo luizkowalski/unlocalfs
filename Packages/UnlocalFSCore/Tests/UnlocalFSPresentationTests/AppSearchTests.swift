@@ -138,6 +138,8 @@ import UnlocalFSTestSupport
         app.togglePin(server)
 
         app.selection = .traffic
+        #expect(!app.selectDrive(number: 0))
+        #expect(app.selection == .traffic)
         #expect(app.selectDrive(number: 1))
         #expect(app.selected == server)
         #expect(app.selectDrive(number: 9))

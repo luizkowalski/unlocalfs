@@ -17,7 +17,8 @@ struct MainView: View {
         }
         .frame(minWidth: 720, minHeight: 680)
         .onKeyPress(characters: .decimalDigits) { press in
-            guard press.modifiers == .command, let number = press.key.character.wholeNumberValue,
+            let modifiers = press.modifiers.subtracting([.capsLock, .numericPad])
+            guard modifiers == .command, let number = press.key.character.wholeNumberValue,
                   model.selectDrive(number: number) else { return .ignored }
             listFocused = true
             return .handled
@@ -95,7 +96,10 @@ struct MainView: View {
         .safeAreaInset(edge: .top) {
             if model.isSearching { SidebarSearchField(listFocused: $listFocused) }
         }
-        .onExitCommand(perform: model.isSearching ? { model.closeSearch() } : nil)
+        .onExitCommand(perform: model.isSearching ? {
+            model.closeSearch()
+            listFocused = true
+        } : nil)
         .safeAreaInset(edge: .bottom) {
             Button("Add Connection", systemImage: "plus") { model.edit(Connection()) }
                 .buttonStyle(.borderless)
