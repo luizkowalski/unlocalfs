@@ -125,9 +125,9 @@ Closing the window removes UnlocalFS from the Dock and keeps it in the menu bar,
 
 Each drive shows its status next to its name. Green means connected. Blue means the drive is busy or uploading files. The upload count includes files waiting to upload. Orange means the drive needs attention. Gray appears while UnlocalFS checks a drive or when it is disconnected or ejected.
 
-Click the menu bar icon and type in **Search drives**. In both the menu bar and sidebar, you can search by drive name, provider, bucket, hostname, or remote folder. For example, `cafe` finds **Café** and `sftp` finds your SFTP drives. Clear the field or reopen the menu to see all drives. The sidebar search stays separate.
+Click the menu bar icon and type in **Search drives**. In both the menu bar and sidebar, you can search by drive name, provider, bucket, hostname, or remote folder. Search ignores spaces at the start and end of your query. For example, `cafe` finds **Café** and `sftp` finds your SFTP drives. Clear the field or reopen the menu to see all drives. The sidebar search stays separate.
 
-Press **Return** in the menu bar search field to open the first result in Finder. UnlocalFS connects the drive first if it is disconnected. Pinned matches come first. If the field is empty, there are no matches, or the first drive is unavailable, Return does nothing.
+Press **Return** in the menu bar search field to open the first result in Finder. Pinned matches come first. UnlocalFS connects or reconnects the drive if needed. If the field is blank, there are no matches, or the first drive is unavailable, Return does nothing.
 
 **Disconnect All Drives** applies to every connected drive, including drives hidden by the search.
 

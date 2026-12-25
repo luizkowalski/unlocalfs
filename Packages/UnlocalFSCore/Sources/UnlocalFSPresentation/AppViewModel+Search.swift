@@ -7,17 +7,18 @@ public extension AppViewModel {
     }
 
     func connections(matching query: String) -> [Connection] {
-        query.isEmpty ? orderedConnections : orderedConnections.filter { $0.matchesSearch(query) }
+        let term = query.driveSearchTerm
+        return term.isEmpty ? orderedConnections : orderedConnections.filter { $0.matchesSearch(term) }
     }
 
     func menuSearchResult(matching query: String) -> Connection? {
-        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              let first = connections(matching: query).first,
-              canToggle(first), canOpen(first) || canConnect(first) else { return nil }
+        let term = query.driveSearchTerm
+        guard !term.isEmpty, let first = orderedConnections.first(where: { $0.matchesSearch(term) }),
+              canActivate(first) else { return nil }
         return first
     }
 
-    var showsTraffic: Bool { searchQuery.isEmpty }
+    var showsTraffic: Bool { searchQuery.driveSearchTerm.isEmpty }
 
     func openSearch() {
         isSearching = true
@@ -30,7 +31,7 @@ public extension AppViewModel {
     }
 
     func closeSearchIfEmpty() {
-        if searchQuery.isEmpty { isSearching = false }
+        if searchQuery.driveSearchTerm.isEmpty { closeSearch() }
     }
 
     func submitSearch() {
@@ -40,19 +41,29 @@ public extension AppViewModel {
     }
 }
 
+private extension String {
+    var driveSearchTerm: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+}
+
 private extension Connection {
     func matchesSearch(_ query: String) -> Bool {
-        if name.localizedStandardContains(query) || provider.title.localizedStandardContains(query) { return true }
-        if provider == .aws || provider == .googleCloudStorage, provider.rawValue.localizedStandardContains(query) { return true }
+        func matches(_ value: String) -> Bool { value.localizedStandardContains(query) }
+
+        if matches(name) || matches(provider.title) { return true }
+        if provider == .aws || provider == .googleCloudStorage, matches(provider.rawValue) { return true }
         switch backend {
         case .s3Compatible:
-            return bucketPath.localizedStandardContains(query) || URL(string: endpoint)?.host()?.localizedStandardContains(query) == true
+            if matches(bucketPath) { return true }
+            guard let url = URLComponents(string: endpoint), let host = url.host else { return false }
+            if matches(host) { return true }
+            guard let encoded = url.encodedHost, encoded != host else { return false }
+            return matches(encoded)
         case .gcs:
-            return bucketPath.localizedStandardContains(query)
+            return matches(bucketPath)
         case .googleDrive:
-            return storageName.localizedStandardContains(query)
+            return matches(storageName)
         case .sftp:
-            return sftp.host.localizedStandardContains(query) || sftp.remotePath.localizedStandardContains(query)
+            return matches(sftp.host) || matches(sftp.remotePath)
         }
     }
 }

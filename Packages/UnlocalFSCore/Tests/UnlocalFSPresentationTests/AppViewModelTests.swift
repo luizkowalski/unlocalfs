@@ -259,6 +259,7 @@ import UnlocalFSTestSupport
         #expect(!app.canConnect(connection))
         #expect(!app.canDisconnect(connection))
         #expect(app.canReconnect(connection))
+        #expect(app.menuSearchResult(matching: connection.name) == connection)
     }
 
     @Test func disconnectAllDisconnectsTheOtherDrivesAndShowsTheFirstBlockedOne() async throws {

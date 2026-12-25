@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import UnlocalFSDomain
-import UnlocalFSPresentation
+@testable import UnlocalFSPresentation
 import UnlocalFSTestSupport
 
 @MainActor final class AppSearchTests {
@@ -24,14 +24,16 @@ import UnlocalFSTestSupport
 
         let expectations = [
             ("homelab", ["Homelab", "Homelab Media"]),
+            ("  Homelab Media ", ["Homelab Media"]),
             ("CAFE", ["Café"]),
+            ("  ", ["Backups", "Café", "Homelab", "Homelab Media"]),
             ("", ["Backups", "Café", "Homelab", "Homelab Media"]),
             ("zzz", []),
         ]
         for (query, names) in expectations {
             app.searchQuery = query
             #expect(app.visibleConnections.map(\.name) == names, "query “\(query)”")
-            #expect(app.showsTraffic == query.isEmpty, "query “\(query)”")
+            #expect(app.showsTraffic == query.allSatisfy(\.isWhitespace), "query “\(query)”")
         }
     }
 
@@ -50,7 +52,9 @@ import UnlocalFSTestSupport
     }
 
     @Test func searchMatchesTheProviderAndItsStorageDetails() throws {
-        let archive = Connection.s3(name: "Archive", endpoint: "https://objects.example.org:9000", bucket: "reports", folder: "annual") { $0.provider = .aws }
+        let archive = Connection.s3(name: "Archive", endpoint: "https://café.example.org:9000", bucket: "reports", folder: "annual") {
+            $0.provider = .aws
+        }
         let cloud = Connection.gcs(name: "Cloud") {
             $0.bucket = "invoices"
             $0.folder = "paid"
@@ -61,7 +65,7 @@ import UnlocalFSTestSupport
         let app = fixture.app()
 
         for (query, drive) in [
-            ("AWS", archive), ("amazon s3", archive), ("objects.example", archive), ("reports/annual", archive),
+            ("AWS", archive), ("amazon s3", archive), ("cafe.example", archive), ("xn--caf-dma", archive), ("reports/annual", archive),
             ("GCS", cloud), ("google cloud", cloud), ("invoices", cloud), ("paid", cloud),
             ("google drive", photos), ("verao", photos),
             ("sftp", server), ("FILES.example", server), ("/srv/music", server),
@@ -79,8 +83,8 @@ import UnlocalFSTestSupport
         let app = fixture.app()
 
         #expect(app.connections(matching: "objects") == [drive])
-        for query in ["old.server", "secret", "private"] {
-            #expect(app.connections(matching: query).isEmpty)
+        for query in ["old.server", "https", "secret", "private"] {
+            #expect(app.connections(matching: query).isEmpty, "query “\(query)”")
         }
     }
 
@@ -90,10 +94,12 @@ import UnlocalFSTestSupport
         for drive in [first, media] { try fixture.repository.save(drive, credentials: Credentials()) }
         let app = fixture.app()
         await app.refresh()
+        app.statuses[first.id]?.isMounted = true
 
         #expect(app.menuSearchResult(matching: "") == nil)
+        #expect(app.menuSearchResult(matching: "  ") == nil)
         #expect(app.menuSearchResult(matching: "unknown") == nil)
-        #expect(app.menuSearchResult(matching: "sftp") == first)
+        #expect(app.menuSearchResult(matching: " sftp ") == first)
         app.togglePin(media)
         #expect(app.menuSearchResult(matching: "sftp") == media)
 
@@ -132,10 +138,11 @@ import UnlocalFSTestSupport
         app.closeSearchIfEmpty()
         #expect(app.isSearching)
 
-        app.searchQuery = ""
+        app.searchQuery = "  "
         #expect(app.isSearching)
         app.closeSearchIfEmpty()
         #expect(!app.isSearching)
+        #expect(app.searchQuery.isEmpty)
 
         app.openSearch()
         app.searchQuery = "ho"
