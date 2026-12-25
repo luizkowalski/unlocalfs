@@ -134,6 +134,13 @@ private struct ConnectionRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text(connection.name)
+                    if model.isPinned(connection) {
+                        Image(systemName: "pin.fill")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .help("Pinned")
+                            .accessibilityLabel("Pinned")
+                    }
                     if connection.encrypted {
                         Image(systemName: "lock.fill")
                             .font(.caption)

@@ -104,6 +104,7 @@ These checks stay in Infrastructure, because uploads can change between two oper
 The app target has no tests. So view models decide what the UI shows: which items, their order, and counts. Views decide how it looks.
 
 - Views change `AppViewModel` state only through intents such as `toggle`. They can set the selection and what the app presents.
+- `AppViewModel` puts pinned drives first in the sidebar and menu bar. `DesktopServices` stores their IDs in local preferences. Drive operations keep the repository order.
 - Disconnect All and the quit prompt use one `AppViewModel` path that disconnects all drives at the same time. A drive that stays connected shows its error or its pending uploads. Only the first failure in list order gets an alert. Quit disconnects the drives that the quit check found active, not the cached statuses, because a status pass can still be running.
 - `DriveCondition` is the one value behind the status text and dot. Its switches have no `default`, so a new case fails to compile. It hides whether the drive is mounted, so button rules read the status.
 - `ViewModelFactory` makes the feature view models. Views get it from the environment, so they do not know about repositories, gateways, or use cases.

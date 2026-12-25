@@ -111,6 +111,12 @@ To remove them, connect the drive and choose **Clean Up Unfinished Uploads…** 
 
 A drive with a folder also includes unfinished uploads in sibling folders whose names start with the same text, such as `photos2` for `photos`. Only uploads older than a day are removed there too.
 
+## Pin a drive
+
+Right-click a drive in the sidebar and choose **Pin Drive** to keep it at the top of both the sidebar and the menu bar. You can also choose **Pin Drive** from the drive’s **More** menu or its menu bar submenu. Choose **Unpin Drive** to return it to its usual position.
+
+Pinned drives appear first, even in search results. Each group stays in alphabetical order. Pins stay on this Mac when you rename a drive or restart UnlocalFS. A duplicate starts unpinned. Pinning a drive does not connect it.
+
 ## Menu bar and quitting
 
 Each drive in the menu shows its provider icon. The submenu of an encrypted drive shows **Encrypted drive** below its status.
@@ -157,7 +163,7 @@ If the app closes unexpectedly, the drives keep running and the app picks them u
 
 Press **Return** in the search field to move to the list, then **Return** again to connect the selected drive. Press **Esc** to close the search. Connecting a drive also closes it.
 
-The **Drive** menu has every command for the selected drive. Right-click a drive in the sidebar to see the commands that are available now. The **More** menu in the drive toolbar has the edit, duplicate, delete, and log commands.
+Use the **Drive** menu to connect, disconnect, open, or refresh the selected drive. Right-click a drive in the sidebar to see its available commands. In the drive toolbar, choose **More** to pin or unpin the drive, edit, duplicate, or delete its connection, or show its log.
 
 You can only edit or delete a drive while it is disconnected. The delete shortcut is disabled while you add or edit a connection.
 

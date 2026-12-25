@@ -7,7 +7,7 @@ public extension AppViewModel {
     }
 
     func connections(matching query: String) -> [Connection] {
-        query.isEmpty ? connections : connections.filter { $0.name.localizedStandardContains(query) }
+        query.isEmpty ? orderedConnections : orderedConnections.filter { $0.name.localizedStandardContains(query) }
     }
 
     var showsTraffic: Bool { searchQuery.isEmpty }

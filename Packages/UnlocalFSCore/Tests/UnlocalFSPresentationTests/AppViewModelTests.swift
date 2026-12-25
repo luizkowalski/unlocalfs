@@ -68,11 +68,12 @@ import UnlocalFSTestSupport
         #expect(try fixture.repository.credentials(for: connection.id) == credentials)
     }
 
-    @Test func deletingADriveKeepsTrafficSelectedOrSelectsTheFirstRemainingDrive() async throws {
+    @Test func deletingADriveOnlyChangesSelectionWhenTheSelectedDriveIsDeleted() async throws {
         let first = Connection.s3 { $0.name = "First" }
         let second = Connection.s3 { $0.name = "Second" }
         let third = Connection.s3 { $0.name = "Third" }
-        for connection in [first, second, third] { try fixture.repository.save(connection, credentials: Credentials()) }
+        let fourth = Connection.s3 { $0.name = "Fourth" }
+        for connection in [first, second, third, fourth] { try fixture.repository.save(connection, credentials: Credentials()) }
         let app = fixture.app()
         #expect(app.selection == .drive(first.id))
 
@@ -82,8 +83,45 @@ import UnlocalFSTestSupport
         #expect(app.selected == nil)
 
         app.selection = .drive(third.id)
+        await app.delete(fourth)
+        #expect(app.selected == third)
+
         await app.delete(third)
         #expect(app.selected == first)
+    }
+
+    @Test func pinsFollowTheSavedDriveAcrossRenamesAndRelaunches() async throws {
+        var drive = Connection.s3(name: "Media")
+        try fixture.repository.save(drive, credentials: .s3())
+        let desktop = TestDesktopServices(paths: fixture.paths)
+        fixture.app(desktop: desktop).togglePin(drive)
+
+        drive.name = "Photos"
+        try fixture.repository.save(drive)
+        var copy = ConnectionDraft(duplicating: drive).connection
+        copy.name = "Archive"
+        try fixture.repository.save(copy, credentials: .s3())
+        let app = fixture.app(desktop: desktop)
+
+        #expect(app.selected == drive)
+        #expect(app.visibleConnections == [drive, copy])
+        #expect(!app.isPinned(copy))
+
+        await app.delete(drive)
+        #expect(!app.isPinned(drive))
+        #expect(app.selected == copy)
+    }
+
+    @Test func failedDeletionKeepsThePin() async throws {
+        let drive = Connection.s3()
+        try fixture.serve(drive, queued: 1)
+        let app = fixture.app()
+        app.togglePin(drive)
+
+        await app.delete(drive)
+
+        #expect(app.alert != nil)
+        #expect(app.isPinned(drive))
     }
 
     @Test func failedUploadsNeedAttentionAndNotifyOnce() async throws {

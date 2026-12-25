@@ -69,7 +69,7 @@ import UnlocalFSPresentation
         menu.addItem(search)
 
         var logos: [Provider: NSImage] = [:]
-        for connection in model.connections {
+        for connection in model.orderedConnections {
             let row = menu.addItem(withTitle: connection.name, action: nil, keyEquivalent: "")
             if logos[connection.provider] == nil {
                 let logo = ImageRenderer(content: ProviderIcon(provider: connection.provider, size: 16))
@@ -101,7 +101,7 @@ import UnlocalFSPresentation
 
     private func renderStatuses() {
         disconnect.isEnabled = model.canDisconnectAll
-        let titles = model.connections.map { DriveMenuTitle(name: $0.name, condition: model.driveStatus($0)) }
+        let titles = model.connections.map { DriveMenuTitle(name: $0.name, condition: model.driveStatus($0), pinned: model.isPinned($0)) }
         let width = max(235, titles.map(\.width).max() ?? 0)
         for (connection, title) in zip(model.connections, titles) {
             guard let row = drives[connection.id] else { continue }
@@ -172,5 +172,7 @@ private struct DriveCommands: View {
             .disabled(!model.canOpen(connection))
         Button("Refresh Files") { Task { await model.refreshFiles(connection) } }
             .disabled(!model.canOpen(connection))
+        Divider()
+        PinDriveButton(model: model, connection: connection)
     }
 }

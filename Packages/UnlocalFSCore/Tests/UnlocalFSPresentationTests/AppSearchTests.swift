@@ -49,6 +49,29 @@ import UnlocalFSTestSupport
         #expect(app.selected?.name == "Backups")
     }
 
+    @Test func pinnedMatchesComeFirstWithoutChangingTheSearchOrSelection() throws {
+        let app = try appWithUnlocals()
+        let media = try #require(app.connections.first { $0.name == "Homelab Media" })
+        let cafe = try #require(app.connections.first { $0.name == "Café" })
+        let selected = app.selected
+        app.openSearch()
+        app.searchQuery = "home"
+
+        app.togglePin(media)
+        app.togglePin(cafe)
+
+        #expect(app.selected == selected)
+        #expect(app.visibleConnections.map(\.name) == ["Homelab Media", "Homelab"])
+        #expect(app.connections(matching: "").map(\.name) == ["Café", "Homelab Media", "Backups", "Homelab"])
+        #expect(app.connections(matching: "zzz").isEmpty)
+        app.submitSearch()
+        #expect(app.selected == media)
+
+        app.togglePin(media)
+        #expect(app.visibleConnections.map(\.name) == ["Homelab", "Homelab Media"])
+        #expect(app.selected == media)
+    }
+
     @Test func fieldClosesOnEscOrWhenEmptyAndUnfocused() throws {
         let app = try appWithUnlocals()
 
@@ -67,6 +90,20 @@ import UnlocalFSTestSupport
         app.closeSearch()
         #expect(!app.isSearching)
         #expect(app.searchQuery.isEmpty)
+    }
+
+    @Test func deletingASearchResultPrefersRemainingMatchesThenPinnedDrives() async throws {
+        let app = try appWithUnlocals()
+        try app.togglePin(#require(app.connections.first { $0.name == "Café" }))
+        app.openSearch()
+        app.searchQuery = "home"
+        app.submitSearch()
+
+        try await app.delete(#require(app.selected))
+
+        #expect(app.selected?.name == "Homelab Media")
+        try await app.delete(#require(app.selected))
+        #expect(app.selected?.name == "Café")
     }
 
     @Test func submittingSelectsTheFirstMatchUnlessAMatchIsAlreadySelected() throws {
