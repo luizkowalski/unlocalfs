@@ -1,7 +1,7 @@
 import Foundation
 import UnlocalFSDomain
 
-enum DriveCondition: Equatable, Sendable {
+public enum DriveCondition: Equatable, Sendable {
     case checking
     case working
     case needsReconnect
@@ -58,7 +58,7 @@ enum DriveCondition: Equatable, Sendable {
         self = .disconnected
     }
 
-    var statusText: String {
+    public var text: String {
         switch self {
         case .working: String(localized: .working)
         case .needsReconnect: String(localized: .needsReconnect)
@@ -74,7 +74,7 @@ enum DriveCondition: Equatable, Sendable {
         }
     }
 
-    var indicator: AppViewModel.Indicator {
+    public var indicator: AppViewModel.Indicator {
         switch self {
         case .working: .working
         case .needsReconnect, .needsAttention, .offline, .needsSignIn, .uploadFailed: .attention

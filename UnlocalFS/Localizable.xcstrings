@@ -2579,7 +2579,6 @@
 
     },
     "Uploading ^[%lld file](inflect: true)" : {
-      "extractionState" : "stale",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
