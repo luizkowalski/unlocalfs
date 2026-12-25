@@ -86,6 +86,42 @@ import UnlocalFSTestSupport
         #expect(app.selected == first)
     }
 
+    @Test func pinsFollowTheSavedDriveAcrossRenamesAndRelaunches() async throws {
+        var drive = Connection.s3(name: "Media")
+        try fixture.repository.save(drive, credentials: .s3())
+        let desktop = TestDesktopServices(paths: fixture.paths)
+        fixture.app(desktop: desktop).togglePin(drive)
+
+        drive.name = "Photos"
+        try fixture.repository.save(drive)
+        var copy = ConnectionDraft(duplicating: drive).connection
+        copy.name = "Archive"
+        try fixture.repository.save(copy, credentials: .s3())
+        let app = fixture.app(desktop: desktop)
+
+        #expect(app.selected == drive)
+        #expect(app.visibleConnections == [drive, copy])
+        #expect(!app.isPinned(copy))
+
+        await app.delete(drive)
+        #expect(!app.isPinned(drive))
+        #expect(app.selected == copy)
+    }
+
+    @Test func pinningAnUploadingDriveKeepsItActiveAndFailedDeletionKeepsThePin() async throws {
+        let drive = Connection.s3()
+        try fixture.serve(drive, queued: 1)
+        let app = fixture.app()
+        await app.refresh()
+
+        app.togglePin(drive)
+        #expect(app.servingStatus(drive)?.pendingUploads == 1)
+        await app.delete(drive)
+        #expect(app.alert != nil)
+        #expect(app.isPinned(drive))
+        #expect(app.visibleConnections == [drive])
+    }
+
     @Test func failedUploadsNeedAttentionAndNotifyOnce() async throws {
         let connection = Connection.s3()
         try fixture.serve(connection, queued: 1, failed: 1, lastError: "AccessDenied: Access Denied")

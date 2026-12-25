@@ -2,6 +2,7 @@ import Foundation
 import UnlocalFSDomain
 
 @MainActor public protocol DesktopServices {
+    var pinnedDriveIDs: Set<UUID> { get nonmutating set }
     var opensAtLogin: Bool { get }
     var notifiesUploads: Bool { get }
     func setOpensAtLogin(_ enabled: Bool) throws

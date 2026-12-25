@@ -13,6 +13,11 @@ import UserNotifications
     var opensAtLogin: Bool { SMAppService.mainApp.status == .enabled }
     var notifiesUploads: Bool { UserDefaults.standard.object(forKey: AppDelegate.notifiesUploadsKey) as? Bool ?? true }
 
+    var pinnedDriveIDs: Set<UUID> {
+        get { Set((UserDefaults.standard.stringArray(forKey: "pinnedDriveIDs") ?? []).compactMap(UUID.init(uuidString:))) }
+        nonmutating set { UserDefaults.standard.set(newValue.map(\.uuidString), forKey: "pinnedDriveIDs") }
+    }
+
     func setOpensAtLogin(_ enabled: Bool) throws {
         if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
     }

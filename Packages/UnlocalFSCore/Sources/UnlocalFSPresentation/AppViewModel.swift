@@ -8,6 +8,10 @@ import UnlocalFSDomain
     public enum SidebarItem: Hashable, Sendable { case traffic, drive(UUID) }
 
     public private(set) var connections: [Connection] = []
+    private var pinnedDriveIDs: Set<UUID> {
+        didSet { desktop.pinnedDriveIDs = pinnedDriveIDs }
+    }
+
     public var selection: SidebarItem?
     public var searchQuery = ""
     public internal(set) var isSearching = false
@@ -78,11 +82,12 @@ import UnlocalFSDomain
         self.exportConfig = exportConfig
         self.quit = quit
         self.desktop = desktop
+        pinnedDriveIDs = desktop.pinnedDriveIDs
         opensAtLogin = desktop.opensAtLogin
         switch initialConnections {
         case let .success(connections):
             self.connections = connections
-            selection = connections.first.map { .drive($0.id) }
+            selection = orderedConnections.first.map { .drive($0.id) }
             ready = true
         case let .failure(error):
             alert = AppAlert(String(localized: .drivesNotLoaded), error)
@@ -90,6 +95,21 @@ import UnlocalFSDomain
     }
 
     public var unsavedTraffic: [UUID: Traffic] { statuses.mapValues(\.unsavedTraffic) }
+
+    public var orderedConnections: [Connection] {
+        guard !pinnedDriveIDs.isEmpty else { return connections }
+        return connections.filter(isPinned) + connections.filter { !isPinned($0) }
+    }
+
+    public func isPinned(_ connection: Connection) -> Bool { pinnedDriveIDs.contains(connection.id) }
+
+    public func togglePin(_ connection: Connection) {
+        if isPinned(connection) {
+            pinnedDriveIDs.remove(connection.id)
+        } else {
+            pinnedDriveIDs.insert(connection.id)
+        }
+    }
 
     public var selected: Connection? {
         guard case let .drive(id) = selection else { return nil }
@@ -140,9 +160,10 @@ import UnlocalFSDomain
         defer { busy.remove(connection.id) }
         do {
             connections = try await deleteConnection.execute(connection)
+            pinnedDriveIDs.remove(connection.id)
             statuses[connection.id] = nil
             clearProblem(connection)
-            if selection != .traffic { selection = connections.first.map { .drive($0.id) } }
+            if selection != .traffic { selection = visibleConnections.first.map { .drive($0.id) } }
         } catch { alert = AppAlert(String(localized: .driveNotDeleted(connection.name)), error) }
     }
 

@@ -111,6 +111,12 @@ To remove them, connect the drive and choose **Clean Up Unfinished Uploads…** 
 
 A drive with a folder also includes unfinished uploads in sibling folders whose names start with the same text, such as `photos2` for `photos`. Only uploads older than a day are removed there too.
 
+## Pin a drive
+
+Right-click a drive in the sidebar and choose **Pin Drive** to keep it at the top of both the sidebar and the menu bar. You can also choose **Pin Drive** from the drive’s **More** menu or its menu bar submenu. Choose **Unpin Drive** to return it to its usual position.
+
+Pinned drives appear first, even in search results. Each group stays in alphabetical order. Pins stay on this Mac when you rename a drive or restart UnlocalFS. A duplicate starts unpinned. Pinning a drive does not connect it.
+
 ## Menu bar and quitting
 
 Each drive in the menu shows its provider icon. The submenu of an encrypted drive shows **Encrypted drive** below its status.

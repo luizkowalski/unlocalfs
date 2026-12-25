@@ -225,6 +225,7 @@ final class MemoryCredentialStorage: CredentialStorage {
 }
 
 @MainActor final class TestDesktopServices: DesktopServices {
+    var pinnedDriveIDs: Set<UUID> = []
     let paths: AppPaths
     var opensAtLogin = false
     var notifiesUploads = true
