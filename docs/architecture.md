@@ -13,7 +13,7 @@ flowchart LR
     FinderLink --> Domain
 ```
 
-To add a workflow, put its rules in Domain and its integration in Infrastructure, and inject it from Application. Add a factory method for a new feature view model. Add an abstraction only at a real boundary. For tests, see [testing.md](testing.md).
+To add a workflow, put its rules in Domain and its integration in Infrastructure, and inject its repository or gateway from Application. The view model that runs a use case makes it from those. Add a factory method for a new feature view model. Add an abstraction only at a real boundary. For tests, see [testing.md](testing.md).
 
 ## Domain
 
@@ -58,14 +58,14 @@ Domain imports only Foundation: no UI, Security, subprocess, or filesystem code.
 
 - The token goes only into rc bodies, the connection test environment, and an export with secrets. Environment values override the rclone config, so a running drive must not get the token from its environment, or `config/update` cannot replace it.
 - Without a token, rclone uses other Google credentials on the Mac. So `MountService` refuses to start rclone for a Google drive with no token or no client.
-- Only one sign-in runs at a time.
+- `GoogleAuthorizer` runs the sign-in and needs no drive. Only one sign-in runs at a time.
 - An upload error with `invalid_grant` sets `needsSignIn`.
 
 ### Google Drive
 
 - Google Drive uses the same sign-in, token transport, and recovery as GCS, with the `drive.file` scope on the same client. `usesGoogleSignIn` covers both.
 - `drive.file` reaches only files made through the UnlocalFS client, so every export holds the client ID and secret. The token goes in only with secrets.
-- After a Drive sign-in, `MountService` reads the account's `permissionId` from Drive `about`. `SignInAgainUseCase` refuses a sign-in whose ID differs from the saved one, so waiting uploads never go to another account.
+- After a Drive sign-in, `GoogleAuthorizer` reads the account's `permissionId` from Drive `about`. `SignInAgainUseCase` refuses a sign-in whose ID differs from the saved one, so waiting uploads never go to another account.
 - The connection test accepts `directory not found`: the VFS lists a missing folder as empty and makes it on the first write.
 
 ### SFTP
@@ -110,10 +110,10 @@ The app target has no tests. So view models decide what the UI shows: which item
 - Disconnect All and the quit prompt use one `AppViewModel` path that disconnects all drives at the same time. A drive that stays connected shows its error or its pending uploads. Only the first failure in list order gets an alert. Quit disconnects the drives that the quit check found active, not the cached statuses, because a status pass can still be running.
 - `DriveCondition` is the one value behind the status text and dot. Its switches have no `default`, so a new case fails to compile. It hides whether the drive is mounted, so button rules read the status.
 - `ViewModelFactory` makes the feature view models. Views get it from the environment, so they do not know about repositories, gateways, or use cases.
-- A versions window opens from a `VersionsTarget`: `AppViewModel` resolves the Finder URL, and `VersionsWindows` in Application makes the view model and hosts it in an AppKit window, because `openWindow` needs a view and the factory needs the app view model first. Closing the window stops a list or a download, not a restore. A show command gets the `windowOpened` reply after the window exists, and only then does the extension bring the app forward, because macOS lets the app take focus only from the user's click.
+- A versions window opens from a `VersionsTarget`: `FinderSyncResponder` resolves the Finder URL, and `VersionsWindows` in Application makes the view model and hosts it in an AppKit window, because `openWindow` needs a view and the factory needs the app view model first. Closing the window stops a list or a download, not a restore. A show command gets the `windowOpened` reply after the window exists, and only then does the extension bring the app forward, because macOS lets the app take focus only from the user's click.
 - `GoogleSignInRun` returns a token only if it is still the current run. The editor locks while a sign-in runs.
 - The gateway returns activity in no set order. `TransferSummary` sets the order.
-- `finderSnapshot` is derived from `statuses`, and its version is its hash. `finderMenu` and the use cases read the same `Connection.shareLinkRefusal` and `serverCopyRefusal`, so the menu never offers an action that the use case refuses.
+- `FinderSyncResponder` answers the Finder extension. It holds no drive state: it derives the snapshot from the statuses in `AppViewModel`, which tells it after each status change. The snapshot version is its hash. The menu and the use cases read the same `Connection.shareLinkRefusal` and `serverCopyRefusal`, so the menu never offers an action that the use case refuses.
 - The Settings view reads the Finder extension switch itself, because no rule depends on it.
 - The status shows rclone's last upload error only while uploads fail, because rclone never clears it.
 - The speed history keeps the newest sample of each second, so extra status checks add no points. It drops samples newer than the latest one, so a clock that moves back leaves no future points.

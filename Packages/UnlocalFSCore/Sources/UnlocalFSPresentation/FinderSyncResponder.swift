@@ -1,20 +1,36 @@
 import Foundation
 import UnlocalFSDomain
 
-extension AppViewModel {
-    private var servingDrives: [(connection: Connection, status: MountStatus)] {
-        connections.compactMap { connection in servingStatus(connection).map { (connection, $0) } }
+@MainActor public final class FinderSyncResponder {
+    private let app: AppViewModel
+    private let drives: any DriveGateway
+    private let shareFiles: ShareFilesUseCase
+    private let duplicateFiles: DuplicateFilesUseCase
+    private let desktop: any DesktopServices
+    private var announcedSnapshot: FinderSnapshot?
+
+    public init(app: AppViewModel, repository: any ConnectionRepository, drives: any DriveGateway, desktop: any DesktopServices) {
+        self.app = app
+        self.drives = drives
+        shareFiles = ShareFilesUseCase(repository: repository, drives: drives)
+        duplicateFiles = DuplicateFilesUseCase(repository: repository, drives: drives)
+        self.desktop = desktop
+        app.onStatusChange = { [weak self] in self?.announceChange() }
     }
 
-    private var finderSnapshot: FinderSnapshot {
+    private var servingDrives: [(connection: Connection, status: MountStatus)] {
+        app.connections.compactMap { connection in app.servingStatus(connection).map { (connection, $0) } }
+    }
+
+    private var snapshot: FinderSnapshot {
         FinderSnapshot(drives: servingDrives.map { FinderSnapshot.Drive(mount: desktop.mountLocation($0.connection), uploads: $0.status.uploads) })
     }
 
-    private var finderCheckedAt: [URL: Date] {
-        Dictionary(servingDrives.map { (desktop.mountLocation($0.connection), statusCheckedAt[$0.connection.id] ?? .distantPast) }, uniquingKeysWith: min)
+    private var checkedAt: [URL: Date] {
+        Dictionary(servingDrives.map { (desktop.mountLocation($0.connection), app.statusCheckedAt[$0.connection.id] ?? .distantPast) }, uniquingKeysWith: min)
     }
 
-    private func finderMenu(for files: [URL]) -> [FinderMenuItem] {
+    private func menu(for files: [URL]) -> [FinderMenuItem] {
         let owners = files.map { versionsTarget(for: $0)?.connection }
         guard let connection = owners.first ?? nil, owners.allSatisfy({ $0 == connection }) else { return [] }
         let showsVersions = files.count == 1 && connection.versionsRefusal == nil
@@ -35,10 +51,10 @@ extension AppViewModel {
     }
 
     private func versionsTarget(for file: URL) -> VersionsTarget? {
-        if let drive = drives.remoteFile(file, among: connections) {
+        if let drive = drives.remoteFile(file, among: app.connections) {
             return VersionsTarget(connection: drive.connection, path: drive.path, isFolder: file.hasDirectoryPath)
         }
-        let driveRoot = connections.first { servingStatus($0) != nil && file.path(inside: desktop.mountLocation($0)) == "" }
+        let driveRoot = app.connections.first { app.servingStatus($0) != nil && file.path(inside: desktop.mountLocation($0)) == "" }
         return driveRoot.map { VersionsTarget(connection: $0, path: "", isFolder: true) }
     }
 
@@ -74,12 +90,12 @@ extension AppViewModel {
     public func reply(to request: FinderSyncRequest) -> FinderSyncReply {
         switch request {
         case let .snapshot(since):
-            let snapshot = finderSnapshot
+            let snapshot = snapshot
             let version = snapshot.hashValue
-            let checkedAt = finderCheckedAt
+            let checkedAt = checkedAt
             return since == version ? .unchanged(checkedAt: checkedAt) : .snapshot(snapshot, version: version, checkedAt: checkedAt)
         case let .menu(files):
-            return .menu(finderMenu(for: files))
+            return .menu(menu(for: files))
         case let .run(command, files):
             switch command {
             case let .copyShareLink(expiry): Task { await copyShareLinks(for: files, expiry: expiry) }
@@ -93,10 +109,10 @@ extension AppViewModel {
         }
     }
 
-    func announceFinderChange() {
-        let snapshot = finderSnapshot
-        guard snapshot != announcedFinderSnapshot else { return }
-        announcedFinderSnapshot = snapshot
+    private func announceChange() {
+        let snapshot = snapshot
+        guard snapshot != announcedSnapshot else { return }
+        announcedSnapshot = snapshot
         desktop.announceFinderChange()
     }
 }

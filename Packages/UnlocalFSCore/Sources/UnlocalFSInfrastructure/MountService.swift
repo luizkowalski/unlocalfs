@@ -3,8 +3,7 @@ import Foundation
 import UnlocalFSDomain
 
 public actor MountService: DriveGateway {
-    let executable: URL
-    private let helperDirectory: URL
+    let rclone: Rclone
     let paths: AppPaths
     let serverTrust: SFTPTrustStore
     var processes: [UUID: Process] = [:]
@@ -13,15 +12,15 @@ public actor MountService: DriveGateway {
     let traffic: TrafficStore
     var trackers: [UUID: TrafficTracker] = [:]
     var finishedUploadCounters: [UUID: FinishedUploadCounter] = [:]
-    let googleClient: GoogleClient
-    var signIns: Set<Task<Data, any Error>> = []
+    private let googleClient: GoogleClient
+    let googleAuthorizer: GoogleAuthorizer
 
     public init(executable: URL, helperDirectory: URL, paths: AppPaths, traffic: TrafficStore, googleClient: GoogleClient) {
-        self.executable = executable
-        self.helperDirectory = helperDirectory
+        rclone = Rclone(executable: executable, helperDirectory: helperDirectory)
         self.paths = paths
         self.traffic = traffic
         self.googleClient = googleClient
+        googleAuthorizer = GoogleAuthorizer(rclone: rclone, client: googleClient)
         serverTrust = SFTPTrustStore(paths: paths)
     }
 
@@ -34,7 +33,7 @@ public actor MountService: DriveGateway {
     public func test(_ connection: Connection, credentials: Credentials) async throws {
         let remote = try await remote(for: connection, credentials: credentials)
         do {
-            _ = try await runRemoteCommand(["lsf", connection.driveTarget, "--max-depth", "1", "--dirs-only", "--crypt-strict-names"], remote: remote)
+            _ = try await rclone.run(["lsf", connection.driveTarget, "--max-depth", "1", "--dirs-only", "--crypt-strict-names"], on: remote)
         } catch {
             if isRevokedGrant(connection, error: error.localizedDescription) { throw GoogleSignInRequired() }
             if connection.backend == .googleDrive, error.localizedDescription.contains("directory not found") { return }
@@ -43,7 +42,7 @@ public actor MountService: DriveGateway {
             }
             let unknownKey = error.localizedDescription.contains("knownhosts: key is unknown")
             let changedKey = error.localizedDescription.contains("knownhosts: key mismatch")
-            if connection.backend == .sftp, unknownKey || changedKey {
+            if connection.backend.usesHostKeys, unknownKey || changedKey {
                 throw try await serverTrust.challenge(connection.sftp, keyChanged: changedKey)
             }
             throw error
@@ -56,16 +55,10 @@ public actor MountService: DriveGateway {
 
     public func prepareCredentials(_ credentials: Credentials) async throws -> Credentials {
         var credentials = credentials
-        if credentials.obscuredEncryptionPassword.isEmpty { credentials.obscuredEncryptionPassword = try await obscure(credentials.encryptionPassword) }
-        if credentials.obscuredPassword.isEmpty { credentials.obscuredPassword = try await obscure(credentials.password) }
-        if credentials.obscuredKeyPassphrase.isEmpty { credentials.obscuredKeyPassphrase = try await obscure(credentials.keyPassphrase) }
+        if credentials.obscuredEncryptionPassword.isEmpty { credentials.obscuredEncryptionPassword = try await rclone.obscure(credentials.encryptionPassword) }
+        if credentials.obscuredPassword.isEmpty { credentials.obscuredPassword = try await rclone.obscure(credentials.password) }
+        if credentials.obscuredKeyPassphrase.isEmpty { credentials.obscuredKeyPassphrase = try await rclone.obscure(credentials.keyPassphrase) }
         return credentials
-    }
-
-    private func obscure(_ secret: String) async throws -> String {
-        guard !secret.isEmpty else { return "" }
-        let output = try await Command.run(executable, ["obscure", "-", "--config", "/dev/null"], input: secret, environment: baseEnvironment)
-        return String(decoding: output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public func mount(_ connection: Connection, credentials: Credentials) async throws {
@@ -93,9 +86,9 @@ public actor MountService: DriveGateway {
         let log = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         defer { try? log.close() }
         let process = Process()
-        process.executableURL = executable
+        process.executableURL = rclone.executable
         process.arguments = command.arguments
-        process.environment = environment(command.environment)
+        process.environment = rclone.environment(command.environment)
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = log
         process.standardError = log
@@ -107,7 +100,7 @@ public actor MountService: DriveGateway {
         } catch {
             process.terminate()
             processes[connection.id] = nil
-            throw redacted(error, credentials: credentials)
+            throw credentials.redacted(error)
         }
     }
 
@@ -147,33 +140,7 @@ public actor MountService: DriveGateway {
     }
 
     public func activity(_ connection: Connection) async throws -> [FileActivity] {
-        let snapshot = try await snapshot(connection, ControlSnapshot.activityRequest)
-        let active = activeFiles(snapshot)
-        let finished = snapshot.finished
-            .filter { $0.error.isEmpty && ($0.isUpload || $0.bytes >= $0.size) }
-            .map {
-                FileActivity(path: $0.name, size: $0.size, state: $0.isUpload ? .uploaded($0.completedAt) : .downloaded($0.completedAt), bytesTransferred: $0.bytes)
-            }
-        let activeIDs = Set(active.map(\.id))
-        let latestFinished = Dictionary(finished.map { ($0.id, $0) }) { _, later in later }.values.filter { !activeIDs.contains($0.id) }
-        return active + latestFinished
-    }
-
-    private func activeFiles(_ snapshot: ControlSnapshot) -> [FileActivity] {
-        let queuedPaths = Set(snapshot.queue.map(\.name))
-        let uploadErrors = Dictionary(snapshot.finished.filter { $0.isUpload && !$0.error.isEmpty }.map { ($0.name, $0.error) }) { _, later in later }
-        let queued = snapshot.queue.map { item in
-            let state: FileActivity.State = item.uploading ? .uploading : item.hasFailedAttempt ? .failed(nextAttempt: .now + item.expiry) : .queued
-            let transfer = item.uploading ? snapshot.transfers.first { $0.isUpload && $0.name == item.name } : nil
-            return FileActivity(
-                path: item.name, size: item.size, state: state, bytesTransferred: transfer?.bytes,
-                uploadError: item.hasFailedAttempt ? uploadErrors[item.name] : nil,
-            )
-        }
-        let transferring = snapshot.transfers.filter { !$0.isUpload || !queuedPaths.contains($0.name) }.map {
-            FileActivity(path: $0.name, size: $0.size, state: $0.isUpload ? .uploading : .downloading, bytesTransferred: $0.bytes)
-        }
-        return queued + transferring
+        try await snapshot(connection, ControlSnapshot.activityRequest).activity
     }
 
     public func refresh(_ connection: Connection) async throws { _ = try await control(connection, "vfs/forget") }
@@ -255,28 +222,6 @@ public actor MountService: DriveGateway {
         try await control(UploadQueue.self, connection, "vfs/queue").queue.contains { $0.name == path }
     }
 
-    func runRemoteCommand(_ arguments: [String], remote: RcloneRemote) async throws -> Data {
-        do {
-            return try await Command.run(executable, arguments + [
-                "--config", "/dev/null", "--retries", "1", "--low-level-retries", "1", "--contimeout", "5s", "--timeout", "10s",
-            ], environment: environment(remote.environment), timeout: .seconds(20))
-        } catch {
-            throw redacted(error, credentials: remote.credentials ?? Credentials())
-        }
-    }
-
-    var baseEnvironment: [String: String] { [
-        "HOME": URL.homeDirectory.path,
-        "PATH": "\(helperDirectory.path):/usr/bin:/bin:/usr/sbin:/sbin",
-        "TMPDIR": URL.temporaryDirectory.path,
-        "LANG": "en_US.UTF-8",
-    ]
-    }
-
-    func environment(_ variables: [String: String]) -> [String: String] {
-        baseEnvironment.merging(variables) { _, new in new }
-    }
-
     func remote(for connection: Connection, credentials: Credentials) async throws -> RcloneRemote {
         var remote = try await remote(for: connection, preparedCredentials: prepareCredentials(credentials))
         guard connection.backend == .sftp else { return remote }
@@ -287,7 +232,7 @@ public actor MountService: DriveGateway {
     }
 
     func remote(for connection: Connection, preparedCredentials credentials: Credentials?) async throws -> RcloneRemote {
-        let knownHosts = connection.backend == .sftp ? try await serverTrust.file() : paths.knownHosts
+        let knownHosts = connection.backend.usesHostKeys ? try await serverTrust.file() : paths.knownHosts
         return try RcloneRemote(connection: connection, credentials: credentials, knownHosts: knownHosts, googleClient: googleClient)
     }
 
@@ -306,14 +251,6 @@ public actor MountService: DriveGateway {
             throw AppError(String(localized: .agentUnavailable))
         }
         return path
-    }
-
-    func redacted(_ error: any Error, credentials: Credentials) -> AppError {
-        var message = error.localizedDescription
-        for secret in credentials.secrets where !secret.isEmpty {
-            message = message.replacingOccurrences(of: secret, with: "[redacted]")
-        }
-        return AppError(message)
     }
 
     func isMounted(_ url: URL) -> Bool {

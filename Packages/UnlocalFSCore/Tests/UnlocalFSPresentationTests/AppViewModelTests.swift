@@ -174,7 +174,7 @@ import UnlocalFSTestSupport
         #expect(app.driveStatus(connection).indicator == .idle)
         #expect(app.driveStatus(connection).text == String(localized: .uploadsPending(1)))
         #expect(app.servingStatus(connection)?.bytesCached == 2048)
-        #expect(!app.isShowingUploadsBlockingDisconnect)
+        #expect(app.uploadsBlockingDisconnect == nil)
         #expect(desktop.notifications.isEmpty)
 
         await app.disconnect(connection)
@@ -185,7 +185,7 @@ import UnlocalFSTestSupport
         #expect(app.uploadsBlockingMessage(connection) == String(localized: .uploadsPendingKeepAppRunning))
         #expect(app.needsMainWindow(connection))
 
-        app.isShowingUploadsBlockingDisconnect = false
+        app.uploadsBlockingDisconnect = nil
         #expect(!app.needsMainWindow(connection))
         try fixture.serve(connection)
         await app.refresh()

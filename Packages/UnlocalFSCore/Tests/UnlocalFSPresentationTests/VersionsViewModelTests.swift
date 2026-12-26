@@ -20,7 +20,7 @@ import UnlocalFSTestSupport
         let file = path.isEmpty ? mount.appending(path: "", directoryHint: .isDirectory) : mount.appending(path: path)
         let app = fixture.app(desktop: desktop)
         await app.refresh()
-        #expect(app.reply(to: .run(.showVersions, files: [file])) == .windowOpened)
+        #expect(fixture.finder(app, desktop: desktop).reply(to: .run(.showVersions, files: [file])) == .windowOpened)
         return try VersionsViewModel(target: #require(desktop.shownVersions.last), fileVersions: FileVersionsUseCase(drives: fixture.service))
     }
 

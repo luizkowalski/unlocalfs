@@ -51,9 +51,9 @@ public struct DeleteConnectionUseCase: Sendable {
     }
 
     private func isLastDriveOnItsServer(_ connection: Connection) throws -> Bool {
-        guard connection.backend == .sftp else { return false }
+        guard connection.backend.usesHostKeys else { return false }
         return try !repository.all().contains {
-            $0.id != connection.id && $0.backend == .sftp && $0.sftp.host == connection.sftp.host && $0.sftp.port == connection.sftp.port
+            $0.id != connection.id && $0.backend.usesHostKeys && $0.sftp.host == connection.sftp.host && $0.sftp.port == connection.sftp.port
         }
     }
 }

@@ -14,7 +14,7 @@ public extension MountService {
         let remote = try await remote(for: connection, credentials: credentials)
         let output: Data
         do {
-            output = try await runRemoteCommand(["link", "\(connection.driveStorage)/\(path)", "--expire", expiry.rawValue, "--quiet"], remote: remote)
+            output = try await rclone.run(["link", "\(connection.driveStorage)/\(path)", "--expire", expiry.rawValue, "--quiet"], on: remote)
         } catch {
             throw AppError(String(localized: .couldNotCreateLinkUploading(error.localizedDescription)))
         }

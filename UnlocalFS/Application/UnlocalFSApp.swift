@@ -136,7 +136,7 @@ import UserNotifications
         }
         pathMonitor.start(queue: DispatchQueue(label: "net.luizkowalski.unlocalfs.network"))
         do {
-            finderPort = try FinderSyncPort { [model] in model.reply(to: $0) }
+            finderPort = try FinderSyncPort { [finder = dependencies.finder] in finder.reply(to: $0) }
         } catch {
             Logger().error("Finder extension unavailable: \(error.localizedDescription, privacy: .public)")
         }

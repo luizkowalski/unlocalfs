@@ -17,14 +17,15 @@ import UnlocalFSTestSupport
         try fixture.serve(connection)
         let desktop = TestDesktopServices(paths: fixture.paths)
         let app = fixture.app(desktop: desktop)
+        let finder = fixture.finder(app, desktop: desktop)
 
         await app.refresh()
-        #expect(try pull(app).snapshot.drives == [FinderSnapshot.Drive(mount: fixture.paths.mount(connection), uploads: [:])])
+        #expect(try pull(finder).snapshot.drives == [FinderSnapshot.Drive(mount: fixture.paths.mount(connection), uploads: [:])])
         #expect(desktop.finderChanges == 1)
 
         try fixture.queue(#"{"name":"photos/a.jpg","id":1,"size":1,"expiry":5,"tries":0,"uploading":false}"#)
         await app.refresh()
-        #expect(try pull(app).snapshot.drives.map(\.uploads) == [["photos/a.jpg": .pending]])
+        #expect(try pull(finder).snapshot.drives.map(\.uploads) == [["photos/a.jpg": .pending]])
         #expect(desktop.finderChanges == 2)
 
         await app.refresh()
@@ -36,13 +37,14 @@ import UnlocalFSTestSupport
         try fixture.serve(connection, queued: 1)
         let desktop = TestDesktopServices(paths: fixture.paths)
         let app = fixture.app(desktop: desktop)
+        let finder = fixture.finder(app, desktop: desktop)
         await app.refresh()
-        #expect(try pull(app).snapshot.drives.count == 1)
+        #expect(try pull(finder).snapshot.drives.count == 1)
 
         try FileManager.default.removeItem(at: fixture.paths.socket(connection))
         await app.refresh()
 
-        #expect(try pull(app).snapshot.drives.isEmpty)
+        #expect(try pull(finder).snapshot.drives.isEmpty)
         #expect(desktop.finderChanges == 2)
     }
 
@@ -51,11 +53,12 @@ import UnlocalFSTestSupport
         try fixture.serveRunning(connection)
         let desktop = TestDesktopServices(paths: fixture.paths)
         let app = fixture.app(desktop: desktop)
+        let finder = fixture.finder(app, desktop: desktop)
         await app.refresh()
 
         await app.disconnect(connection)
 
-        #expect(try pull(app).snapshot.drives.isEmpty)
+        #expect(try pull(finder).snapshot.drives.isEmpty)
         #expect(desktop.finderChanges == 2)
     }
 
@@ -63,18 +66,19 @@ import UnlocalFSTestSupport
         let connection = Connection.s3()
         try fixture.serve(connection)
         let app = fixture.app()
+        let finder = fixture.finder(app)
 
         let beforePass = Date.now
         await app.refresh()
-        let first = try pull(app)
+        let first = try pull(finder)
         let checkedAt = try #require(first.checkedAt[fixture.paths.mount(connection)])
         #expect(checkedAt >= beforePass && checkedAt <= .now)
-        #expect(app.reply(to: .snapshot(since: first.version)) == .unchanged(checkedAt: first.checkedAt))
+        #expect(finder.reply(to: .snapshot(since: first.version)) == .unchanged(checkedAt: first.checkedAt))
 
         try fixture.queue(#"{"name":"a.jpg","id":1,"size":1,"expiry":5,"tries":0,"uploading":false}"#)
         await app.refresh()
-        let changed = try pull(app)
-        #expect(app.reply(to: .snapshot(since: first.version)) == .snapshot(changed.snapshot, version: changed.version, checkedAt: changed.checkedAt))
+        let changed = try pull(finder)
+        #expect(finder.reply(to: .snapshot(since: first.version)) == .snapshot(changed.snapshot, version: changed.version, checkedAt: changed.checkedAt))
     }
 
     @Test func aPassThatSkipsABusyDriveDoesNotCountAsACheckOfIt() async throws {
@@ -83,18 +87,19 @@ import UnlocalFSTestSupport
         try fixture.serve(busy)
         try fixture.serve(other)
         let app = fixture.app()
+        let finder = fixture.finder(app)
         await app.refresh()
-        let first = try pull(app).checkedAt
+        let first = try pull(finder).checkedAt
 
         app.busy.insert(busy.id)
         await app.refresh()
-        let duringBusy = try pull(app).checkedAt
+        let duringBusy = try pull(finder).checkedAt
         #expect(duringBusy[fixture.paths.mount(busy)] == first[fixture.paths.mount(busy)])
         #expect(try #require(duringBusy[fixture.paths.mount(other)]) > #require(first[fixture.paths.mount(other)]))
 
         app.busy.remove(busy.id)
         await app.refresh()
-        #expect(try #require(pull(app).checkedAt[fixture.paths.mount(busy)]) > #require(first[fixture.paths.mount(busy)]))
+        #expect(try #require(pull(finder).checkedAt[fixture.paths.mount(busy)]) > #require(first[fixture.paths.mount(busy)]))
     }
 
     private struct Pull {
@@ -105,8 +110,8 @@ import UnlocalFSTestSupport
 
     private struct NoSnapshot: Error {}
 
-    private func pull(_ app: AppViewModel) throws -> Pull {
-        guard case let .snapshot(snapshot, version, checkedAt) = app.reply(to: .snapshot(since: nil)) else { throw NoSnapshot() }
+    private func pull(_ finder: FinderSyncResponder) throws -> Pull {
+        guard case let .snapshot(snapshot, version, checkedAt) = finder.reply(to: .snapshot(since: nil)) else { throw NoSnapshot() }
         return Pull(snapshot: snapshot, version: version, checkedAt: checkedAt)
     }
 
@@ -125,6 +130,7 @@ import UnlocalFSTestSupport
             try fixture.repository.save(connection, credentials: Credentials())
         }
         let app = fixture.app()
+        let finder = fixture.finder(app)
         func file(_ connection: Connection, _ name: String = "a.pdf") -> URL {
             fixture.paths.mount(connection).appending(path: name)
         }
@@ -148,7 +154,7 @@ import UnlocalFSTestSupport
         case .nothing: ([], [])
         }
 
-        #expect(app.reply(to: .menu(files)) == .menu(expected))
+        #expect(finder.reply(to: .menu(files)) == .menu(expected))
     }
 
     @Test func oneFolderOrAServingDriveRootOffersRecentlyDeletedOnlyOnS3Drives() async throws {
@@ -160,9 +166,10 @@ import UnlocalFSTestSupport
         }
         try fixture.serve(plain)
         let app = fixture.app()
+        let finder = fixture.finder(app)
         await app.refresh()
         func menu(_ connection: Connection, _ path: String) -> FinderSyncReply {
-            app.reply(to: .menu([fixture.paths.mount(connection).appending(path: path, directoryHint: .isDirectory)]))
+            finder.reply(to: .menu([fixture.paths.mount(connection).appending(path: path, directoryHint: .isDirectory)]))
         }
 
         let deleted = FinderSyncReply.menu([FinderMenuItem(title: String(localized: .showRecentlyDeleted), command: .showVersions)])
@@ -177,9 +184,10 @@ import UnlocalFSTestSupport
         try fixture.repository.save(server, credentials: Credentials(password: "secret"))
         let desktop = TestDesktopServices(paths: fixture.paths)
         let app = fixture.app(desktop: desktop)
+        let finder = fixture.finder(app, desktop: desktop)
         let file = fixture.paths.mount(server).appending(path: "plan.pdf")
 
-        #expect(app.reply(to: .run(.duplicateOnServer, files: [file])) == .accepted)
+        #expect(finder.reply(to: .run(.duplicateOnServer, files: [file])) == .accepted)
         let notification = await desktop.nextNotification()
 
         #expect(notification.title == String(localized: .couldNotDuplicate("plan.pdf")))
@@ -193,14 +201,15 @@ import UnlocalFSTestSupport
         let previousLink = try #require(URL(string: "https://example.com/previous"))
         desktop.copiedLinks = [previousLink]
         let app = fixture.app(desktop: desktop)
+        let finder = fixture.finder(app, desktop: desktop)
 
-        #expect(app.reply(to: .run(.copyShareLink(.day), files: [fixture.root.appending(path: "outside.jpg")])) == .accepted)
+        #expect(finder.reply(to: .run(.copyShareLink(.day), files: [fixture.root.appending(path: "outside.jpg")])) == .accepted)
         let outside = await desktop.nextNotification()
 
         #expect(outside.title == String(localized: .couldNotCopyLink("outside.jpg")))
         #expect(outside.fallbackToAlert)
 
-        #expect(app.reply(to: .run(.copyShareLink(.day), files: [fixture.paths.mount(encrypted).appending(path: "plan.pdf")])) == .accepted)
+        #expect(finder.reply(to: .run(.copyShareLink(.day), files: [fixture.paths.mount(encrypted).appending(path: "plan.pdf")])) == .accepted)
         let notification = await desktop.nextNotification()
 
         #expect(notification.title == String(localized: .couldNotCopyLink("plan.pdf")))

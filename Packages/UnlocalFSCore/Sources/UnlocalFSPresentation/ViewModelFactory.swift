@@ -8,14 +8,11 @@ import UnlocalFSDomain
     private let saveConnection: SaveConnectionUseCase
     private let traffic: any TrafficRepository
 
-    public init(
-        app: AppViewModel, repository: any ConnectionRepository, drives: any DriveGateway, saveConnection: SaveConnectionUseCase,
-        traffic: any TrafficRepository,
-    ) {
+    public init(app: AppViewModel, repository: any ConnectionRepository, drives: any DriveGateway, traffic: any TrafficRepository) {
         self.app = app
         self.repository = repository
         self.drives = drives
-        self.saveConnection = saveConnection
+        saveConnection = SaveConnectionUseCase(repository: repository, drives: drives)
         self.traffic = traffic
     }
 

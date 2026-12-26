@@ -68,20 +68,16 @@ struct ViewModelFixture {
     @MainActor func app(desktop: TestDesktopServices? = nil) -> AppViewModel {
         AppViewModel(
             initialConnections: Result { try repository.all() }, repository: repository, drives: service,
-            deleteConnection: DeleteConnectionUseCase(repository: repository, drives: service),
-            connectDrive: ConnectDriveUseCase(repository: repository, drives: service),
-            signInAgain: SignInAgainUseCase(repository: repository, drives: service),
-            shareFiles: ShareFilesUseCase(repository: repository, drives: service),
-            duplicateFiles: DuplicateFilesUseCase(repository: repository, drives: service),
-            exportConfig: ExportRcloneConfigUseCase(repository: repository, drives: service),
-            quit: QuitUseCase(drives: service), desktop: desktop ?? TestDesktopServices(paths: paths),
+            desktop: desktop ?? TestDesktopServices(paths: paths),
         )
     }
 
+    @MainActor func finder(_ app: AppViewModel, desktop: TestDesktopServices? = nil) -> FinderSyncResponder {
+        FinderSyncResponder(app: app, repository: repository, drives: service, desktop: desktop ?? TestDesktopServices(paths: paths))
+    }
+
     @MainActor func factory(_ app: AppViewModel) -> ViewModelFactory {
-        ViewModelFactory(
-            app: app, repository: repository, drives: service, saveConnection: SaveConnectionUseCase(repository: repository, drives: service), traffic: traffic,
-        )
+        ViewModelFactory(app: app, repository: repository, drives: service, traffic: traffic)
     }
 
     @MainActor func editor(draft: ConnectionDraft, app: AppViewModel? = nil) -> ConnectionEditorViewModel {

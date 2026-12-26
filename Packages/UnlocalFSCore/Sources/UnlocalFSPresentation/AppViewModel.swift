@@ -17,7 +17,7 @@ import UnlocalFSDomain
     public internal(set) var isSearching = false
     public internal(set) var searchFocusRequest = 0
     public static let speedWindow: TimeInterval = 60
-    public internal(set) var statuses: [UUID: MountStatus] = [:] { didSet { announceFinderChange() } }
+    public internal(set) var statuses: [UUID: MountStatus] = [:] { didSet { onStatusChange() } }
     public internal(set) var speeds: [UUID: [SpeedSample]] = [:]
     public internal(set) var errors: [UUID: String] = [:]
     public internal(set) var busy: Set<UUID> = [] {
@@ -43,8 +43,6 @@ import UnlocalFSDomain
     private let deleteConnection: DeleteConnectionUseCase
     let connectDrive: ConnectDriveUseCase
     let signInAgain: SignInAgainUseCase
-    let shareFiles: ShareFilesUseCase
-    let duplicateFiles: DuplicateFilesUseCase
     private let exportConfig: ExportRcloneConfigUseCase
     let quit: QuitUseCase
     let desktop: any DesktopServices
@@ -56,31 +54,22 @@ import UnlocalFSDomain
     var uploadRuns: [UUID: UploadRun] = [:]
     var finishedUploadsSeen: [UUID: Int] = [:]
     var disconnectingAll = false
-    @ObservationIgnored var announcedFinderSnapshot: FinderSnapshot?
+    @ObservationIgnored var onStatusChange: () -> Void = {}
     @ObservationIgnored var statusCheckedAt: [UUID: Date] = [:]
 
     public init(
         initialConnections: Result<[Connection], any Error>,
         repository: any ConnectionRepository,
         drives: any DriveGateway,
-        deleteConnection: DeleteConnectionUseCase,
-        connectDrive: ConnectDriveUseCase,
-        signInAgain: SignInAgainUseCase,
-        shareFiles: ShareFilesUseCase,
-        duplicateFiles: DuplicateFilesUseCase,
-        exportConfig: ExportRcloneConfigUseCase,
-        quit: QuitUseCase,
         desktop: any DesktopServices,
     ) {
         self.repository = repository
         self.drives = drives
-        self.deleteConnection = deleteConnection
-        self.connectDrive = connectDrive
-        self.signInAgain = signInAgain
-        self.shareFiles = shareFiles
-        self.duplicateFiles = duplicateFiles
-        self.exportConfig = exportConfig
-        self.quit = quit
+        deleteConnection = DeleteConnectionUseCase(repository: repository, drives: drives)
+        connectDrive = ConnectDriveUseCase(repository: repository, drives: drives)
+        signInAgain = SignInAgainUseCase(repository: repository, drives: drives)
+        exportConfig = ExportRcloneConfigUseCase(repository: repository, drives: drives)
+        quit = QuitUseCase(drives: drives)
         self.desktop = desktop
         pinnedDriveIDs = desktop.pinnedDriveIDs
         opensAtLogin = desktop.opensAtLogin
@@ -114,21 +103,6 @@ import UnlocalFSDomain
     public var selected: Connection? {
         guard case let .drive(id) = selection else { return nil }
         return connections.first { $0.id == id }
-    }
-
-    public var isConfirmingDelete: Bool {
-        get { deleting != nil }
-        set { if !newValue { deleting = nil } }
-    }
-
-    public var isShowingDisconnectFailure: Bool {
-        get { disconnectFailure != nil }
-        set { if !newValue { disconnectFailure = nil } }
-    }
-
-    public var isShowingUploadsBlockingDisconnect: Bool {
-        get { uploadsBlockingDisconnect != nil }
-        set { if !newValue { uploadsBlockingDisconnect = nil } }
     }
 
     public func edit(_ connection: Connection) {
