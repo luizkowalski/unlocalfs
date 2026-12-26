@@ -8,10 +8,10 @@ struct TransferSummaryTests {
 
     @Test func uploadsLeadWhenFilesMoveBothWays() throws {
         let summary = try #require(TransferSummary([
-            FileActivity(path: "video.mov", size: 1000, state: .uploading, bytesTransferred: 600, bytesPerSecond: 200),
-            FileActivity(path: "clip.mov", size: 500, state: .uploading, bytesTransferred: 200, bytesPerSecond: 100),
+            FileActivity(path: "video.mov", size: 1000, state: .uploading, bytesTransferred: 600),
+            FileActivity(path: "clip.mov", size: 500, state: .uploading, bytesTransferred: 200),
             FileActivity(path: "photo.jpg", size: 500, state: .queued, bytesTransferred: nil),
-            FileActivity(path: "notes.txt", size: 300, state: .downloading, bytesTransferred: 100, bytesPerSecond: 5000),
+            FileActivity(path: "notes.txt", size: 300, state: .downloading, bytesTransferred: 100),
         ], now: now))
 
         #expect(summary.isUploading)
@@ -20,7 +20,7 @@ struct TransferSummaryTests {
 
     @Test func downloadsLeadWhenNothingUploads() throws {
         let summary = try #require(TransferSummary([
-            FileActivity(path: "movie.mkv", size: 7_537_000_000, state: .downloading, bytesTransferred: 2_100_000, bytesPerSecond: 4096),
+            FileActivity(path: "movie.mkv", size: 7_537_000_000, state: .downloading, bytesTransferred: 2_100_000),
         ], now: now))
 
         #expect(!summary.isUploading)
@@ -53,8 +53,8 @@ struct TransferSummaryTests {
     @Test func failedUploadsDoNotCountAsUploading() throws {
         let failed = (1 ... 3).map { FileActivity(path: "scan\($0).pdf", size: 1, state: .failed(nextAttempt: now), bytesTransferred: nil) }
         let mixed = try #require(TransferSummary(failed + [
-            FileActivity(path: "a.mov", size: 10, state: .uploading, bytesTransferred: 1, bytesPerSecond: 100),
-            FileActivity(path: "b.mov", size: 10, state: .uploading, bytesTransferred: 1, bytesPerSecond: 100),
+            FileActivity(path: "a.mov", size: 10, state: .uploading, bytesTransferred: 1),
+            FileActivity(path: "b.mov", size: 10, state: .uploading, bytesTransferred: 1),
         ], now: now))
         #expect(mixed.fileCount == 2)
 

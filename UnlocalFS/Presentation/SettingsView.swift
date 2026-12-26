@@ -5,6 +5,7 @@ import UnlocalFSPresentation
 struct SettingsView: View {
     @Environment(AppViewModel.self) private var model
     @AppStorage(AppDelegate.showsMenuBarExtraKey) private var showsMenuBarExtra = true
+    @AppStorage(AppDelegate.showsMenuBarSpeedsKey) private var showsMenuBarSpeeds = true
     @AppStorage(AppDelegate.notifiesUploadsKey) private var notifiesUploads = true
     @State private var finderExtensionEnabled = FIFinderSyncController.isExtensionEnabled
 
@@ -15,6 +16,8 @@ struct SettingsView: View {
                 Text("Show in menu bar")
                 Text("When the menu bar icon is off, UnlocalFS stays in the Dock after you close its window.")
             }
+            Toggle("Show transfer speeds in menu bar", isOn: $showsMenuBarSpeeds)
+                .disabled(!showsMenuBarExtra)
             Toggle(isOn: $notifiesUploads) {
                 Text("Notify when uploads finish")
                 Text("Files that finish uploading together share one notification per drive.")

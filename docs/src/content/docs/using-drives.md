@@ -95,7 +95,7 @@ Files that you delete on a drive do not go to the Trash. On an S3 bucket with ve
 
 - The extension is off until you turn it on. Open **UnlocalFS → Settings** and click **Turn On…** next to **Finder Extension**. macOS opens the page where you turn on the UnlocalFS extension.
 - Badges show only while UnlocalFS runs.
-- A badge can be a few seconds old. After you save a file, it can show its old badge until UnlocalFS checks the drive again, which it does every 3 seconds. A file that Finder shows for the first time has the gray badge until UnlocalFS has checked it.
+- A badge can be a few seconds old. After you save a file, it can show its old badge until UnlocalFS checks the drive again, which it does every 3 seconds, or every second while files transfer. A file that Finder shows for the first time has the gray badge until UnlocalFS has checked it.
 
 ## Clean up unfinished uploads
 
@@ -133,13 +133,13 @@ Press **Return** in the menu bar search field to open the first result in Finder
 
 To hide the menu-bar icon, turn off **Show in menu bar** in **UnlocalFS → Settings**. UnlocalFS then stays in the Dock after you close the window.
 
-The menu-bar icon:
+During transfers, the menu bar shows the total speed across all drives next to the filled drive icon. **↑** shows uploads and **↓** shows downloads. If both are active, you see both speeds side by side. Finder previews also count as downloads.
 
-- is filled while a drive is connected,
-- shows turning arrows while uploads are pending,
-- and shows a down arrow while files download.
+The speeds update every second while files move. UnlocalFS counts the bytes that moved, so a folder of small files shows its speed too. The Speed graph uses the same values. Each speed disappears when it reaches zero. Files waiting to upload do not add to the speed.
 
-With Reduce Motion enabled, the upload arrows stay still. Finder previews also count as downloads.
+To hide both speeds, turn off **Show transfer speeds in menu bar** in **UnlocalFS → Settings**. This setting is on by default.
+
+When no speed is shown, the icon is filled while a drive is connected. It shows turning arrows for pending uploads or a down arrow for downloads. With Reduce Motion enabled, the upload arrows stay still.
 
 If a menu-bar disconnect is blocked by pending uploads or an eject failure, the main window opens to show its alert.
 

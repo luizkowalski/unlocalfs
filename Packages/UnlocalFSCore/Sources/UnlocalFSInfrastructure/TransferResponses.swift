@@ -36,7 +36,6 @@ struct TransferStats: Decodable {
         let name: String
         let size: Int64
         let bytes: Int64?
-        let speedAvg: Double?
         let srcFs: String?
         let dstFs: String?
     }

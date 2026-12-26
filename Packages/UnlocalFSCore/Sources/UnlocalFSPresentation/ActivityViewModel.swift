@@ -8,12 +8,10 @@ import UnlocalFSDomain
     public var alert: AppAlert?
     private let drives: any DriveGateway
     private let isBusy: (UUID) -> Bool
-    private let recordSpeed: (SpeedSample, UUID) -> Void
 
-    init(drives: any DriveGateway, isBusy: @escaping (UUID) -> Bool, recordSpeed: @escaping (SpeedSample, UUID) -> Void) {
+    init(drives: any DriveGateway, isBusy: @escaping (UUID) -> Bool) {
         self.drives = drives
         self.isBusy = isBusy
-        self.recordSpeed = recordSpeed
     }
 
     var refreshInterval: Duration {
@@ -37,7 +35,6 @@ import UnlocalFSDomain
             let files = try await drives.activity(connection)
             try Task.checkCancellation()
             show(files)
-            recordSpeed(SpeedSample(files, at: .now), connection.id)
         } catch where !Task.isCancelled {
             snapshot = .unavailable(error.localizedDescription)
         } catch {}
