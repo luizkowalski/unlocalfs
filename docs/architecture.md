@@ -58,14 +58,14 @@ Domain imports only Foundation: no UI, Security, subprocess, or filesystem code.
 
 - The token goes only into rc bodies, the connection test environment, and an export with secrets. Environment values override the rclone config, so a running drive must not get the token from its environment, or `config/update` cannot replace it.
 - Without a token, rclone uses other Google credentials on the Mac. So `MountService` refuses to start rclone for a Google drive with no token or no client.
-- Only one sign-in runs at a time.
+- `GoogleAuthorizer` runs the sign-in and needs no drive. Only one sign-in runs at a time.
 - An upload error with `invalid_grant` sets `needsSignIn`.
 
 ### Google Drive
 
 - Google Drive uses the same sign-in, token transport, and recovery as GCS, with the `drive.file` scope on the same client. `usesGoogleSignIn` covers both.
 - `drive.file` reaches only files made through the UnlocalFS client, so every export holds the client ID and secret. The token goes in only with secrets.
-- After a Drive sign-in, `MountService` reads the account's `permissionId` from Drive `about`. `SignInAgainUseCase` refuses a sign-in whose ID differs from the saved one, so waiting uploads never go to another account.
+- After a Drive sign-in, `GoogleAuthorizer` reads the account's `permissionId` from Drive `about`. `SignInAgainUseCase` refuses a sign-in whose ID differs from the saved one, so waiting uploads never go to another account.
 - The connection test accepts `directory not found`: the VFS lists a missing folder as empty and makes it on the first write.
 
 ### SFTP

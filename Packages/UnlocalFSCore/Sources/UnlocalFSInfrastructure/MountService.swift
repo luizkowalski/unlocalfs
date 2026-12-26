@@ -12,14 +12,15 @@ public actor MountService: DriveGateway {
     let traffic: TrafficStore
     var trackers: [UUID: TrafficTracker] = [:]
     var finishedUploadCounters: [UUID: FinishedUploadCounter] = [:]
-    let googleClient: GoogleClient
-    var signIns: Set<Task<Data, any Error>> = []
+    private let googleClient: GoogleClient
+    let googleAuthorizer: GoogleAuthorizer
 
     public init(executable: URL, helperDirectory: URL, paths: AppPaths, traffic: TrafficStore, googleClient: GoogleClient) {
         rclone = Rclone(executable: executable, helperDirectory: helperDirectory)
         self.paths = paths
         self.traffic = traffic
         self.googleClient = googleClient
+        googleAuthorizer = GoogleAuthorizer(rclone: rclone, client: googleClient)
         serverTrust = SFTPTrustStore(paths: paths)
     }
 
