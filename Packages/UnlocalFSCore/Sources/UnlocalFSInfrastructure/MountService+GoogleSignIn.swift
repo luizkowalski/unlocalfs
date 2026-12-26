@@ -28,10 +28,10 @@ extension MountService {
         let prefix = "RCLONE_\(backend.rcloneType.uppercased())_"
         var variables = [prefix + "CLIENT_ID": googleClient.id, prefix + "CLIENT_SECRET": googleClient.secret]
         if backend == .googleDrive { variables[prefix + "SCOPE"] = RcloneRemote.driveScope }
-        let run = Task { [executable, environment = environment(variables)] in
-            try await Command.run(
-                executable, ["authorize", backend.rcloneType, "--template", page, "--config", "/dev/null"],
-                environment: environment, timeout: Self.signInTimeout,
+        let run = Task { [rclone, variables] in
+            try await rclone.run(
+                ["authorize", backend.rcloneType, "--template", page, "--config", "/dev/null"],
+                variables: variables, timeout: Self.signInTimeout,
             )
         }
         signIns.insert(run)
@@ -69,7 +69,7 @@ extension MountService {
                 _ = try? await control(connection, "vfs/queue-set-expiry", ["id": "\(upload.id)", "expiry": "0"])
             }
         } catch {
-            throw redacted(error, credentials: credentials)
+            throw credentials.redacted(error)
         }
     }
 

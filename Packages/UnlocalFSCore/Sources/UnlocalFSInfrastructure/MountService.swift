@@ -3,8 +3,7 @@ import Foundation
 import UnlocalFSDomain
 
 public actor MountService: DriveGateway {
-    let executable: URL
-    private let helperDirectory: URL
+    let rclone: Rclone
     let paths: AppPaths
     let serverTrust: SFTPTrustStore
     var processes: [UUID: Process] = [:]
@@ -17,8 +16,7 @@ public actor MountService: DriveGateway {
     var signIns: Set<Task<Data, any Error>> = []
 
     public init(executable: URL, helperDirectory: URL, paths: AppPaths, traffic: TrafficStore, googleClient: GoogleClient) {
-        self.executable = executable
-        self.helperDirectory = helperDirectory
+        rclone = Rclone(executable: executable, helperDirectory: helperDirectory)
         self.paths = paths
         self.traffic = traffic
         self.googleClient = googleClient
@@ -34,7 +32,7 @@ public actor MountService: DriveGateway {
     public func test(_ connection: Connection, credentials: Credentials) async throws {
         let remote = try await remote(for: connection, credentials: credentials)
         do {
-            _ = try await runRemoteCommand(["lsf", connection.driveTarget, "--max-depth", "1", "--dirs-only", "--crypt-strict-names"], remote: remote)
+            _ = try await rclone.run(["lsf", connection.driveTarget, "--max-depth", "1", "--dirs-only", "--crypt-strict-names"], on: remote)
         } catch {
             if isRevokedGrant(connection, error: error.localizedDescription) { throw GoogleSignInRequired() }
             if connection.backend == .googleDrive, error.localizedDescription.contains("directory not found") { return }
@@ -56,16 +54,10 @@ public actor MountService: DriveGateway {
 
     public func prepareCredentials(_ credentials: Credentials) async throws -> Credentials {
         var credentials = credentials
-        if credentials.obscuredEncryptionPassword.isEmpty { credentials.obscuredEncryptionPassword = try await obscure(credentials.encryptionPassword) }
-        if credentials.obscuredPassword.isEmpty { credentials.obscuredPassword = try await obscure(credentials.password) }
-        if credentials.obscuredKeyPassphrase.isEmpty { credentials.obscuredKeyPassphrase = try await obscure(credentials.keyPassphrase) }
+        if credentials.obscuredEncryptionPassword.isEmpty { credentials.obscuredEncryptionPassword = try await rclone.obscure(credentials.encryptionPassword) }
+        if credentials.obscuredPassword.isEmpty { credentials.obscuredPassword = try await rclone.obscure(credentials.password) }
+        if credentials.obscuredKeyPassphrase.isEmpty { credentials.obscuredKeyPassphrase = try await rclone.obscure(credentials.keyPassphrase) }
         return credentials
-    }
-
-    private func obscure(_ secret: String) async throws -> String {
-        guard !secret.isEmpty else { return "" }
-        let output = try await Command.run(executable, ["obscure", "-", "--config", "/dev/null"], input: secret, environment: baseEnvironment)
-        return String(decoding: output, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     public func mount(_ connection: Connection, credentials: Credentials) async throws {
@@ -93,9 +85,9 @@ public actor MountService: DriveGateway {
         let log = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         defer { try? log.close() }
         let process = Process()
-        process.executableURL = executable
+        process.executableURL = rclone.executable
         process.arguments = command.arguments
-        process.environment = environment(command.environment)
+        process.environment = rclone.environment(command.environment)
         process.standardInput = FileHandle.nullDevice
         process.standardOutput = log
         process.standardError = log
@@ -107,7 +99,7 @@ public actor MountService: DriveGateway {
         } catch {
             process.terminate()
             processes[connection.id] = nil
-            throw redacted(error, credentials: credentials)
+            throw credentials.redacted(error)
         }
     }
 
@@ -255,28 +247,6 @@ public actor MountService: DriveGateway {
         try await control(UploadQueue.self, connection, "vfs/queue").queue.contains { $0.name == path }
     }
 
-    func runRemoteCommand(_ arguments: [String], remote: RcloneRemote) async throws -> Data {
-        do {
-            return try await Command.run(executable, arguments + [
-                "--config", "/dev/null", "--retries", "1", "--low-level-retries", "1", "--contimeout", "5s", "--timeout", "10s",
-            ], environment: environment(remote.environment), timeout: .seconds(20))
-        } catch {
-            throw redacted(error, credentials: remote.credentials ?? Credentials())
-        }
-    }
-
-    var baseEnvironment: [String: String] { [
-        "HOME": URL.homeDirectory.path,
-        "PATH": "\(helperDirectory.path):/usr/bin:/bin:/usr/sbin:/sbin",
-        "TMPDIR": URL.temporaryDirectory.path,
-        "LANG": "en_US.UTF-8",
-    ]
-    }
-
-    func environment(_ variables: [String: String]) -> [String: String] {
-        baseEnvironment.merging(variables) { _, new in new }
-    }
-
     func remote(for connection: Connection, credentials: Credentials) async throws -> RcloneRemote {
         var remote = try await remote(for: connection, preparedCredentials: prepareCredentials(credentials))
         guard connection.backend == .sftp else { return remote }
@@ -306,14 +276,6 @@ public actor MountService: DriveGateway {
             throw AppError(String(localized: .agentUnavailable))
         }
         return path
-    }
-
-    func redacted(_ error: any Error, credentials: Credentials) -> AppError {
-        var message = error.localizedDescription
-        for secret in credentials.secrets where !secret.isEmpty {
-            message = message.replacingOccurrences(of: secret, with: "[redacted]")
-        }
-        return AppError(message)
     }
 
     func isMounted(_ url: URL) -> Bool {

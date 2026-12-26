@@ -17,17 +17,17 @@ extension MountService {
                 try await create(named, config: config)
             }
         } catch {
-            throw redacted(error, credentials: prepared ?? Credentials())
+            throw (prepared ?? Credentials()).redacted(error)
         }
         _ = try FileManager.default.replaceItemAt(destination, withItemAt: config, options: .usingNewMetadataOnly)
     }
 
     private func create(_ remote: NamedRemote, config: URL) async throws {
         let parameters = remote.parameters.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }
-        _ = try await Command.run(executable, [
+        _ = try await rclone.run([
             "config", "create", remote.name, remote.type,
         ] + parameters + [
             "--no-obscure", "--non-interactive", "--no-output", "--config", config.path,
-        ], environment: baseEnvironment)
+        ])
     }
 }
