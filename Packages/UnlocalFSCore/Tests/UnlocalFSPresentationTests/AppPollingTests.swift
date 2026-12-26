@@ -13,6 +13,24 @@ import UnlocalFSTestSupport
 
     deinit { fixture.remove() }
 
+    @Test func drivesAreCheckedEverySecondWhileFilesMove() async throws {
+        let connection = Connection.s3()
+        try fixture.serve(connection, queued: 1)
+        let app = fixture.app()
+        #expect(app.pollInterval == .seconds(3))
+
+        await app.refresh()
+        #expect(app.pollInterval == .seconds(1))
+
+        try fixture.serve(connection, downloading: true)
+        await app.refresh()
+        #expect(app.pollInterval == .seconds(1))
+
+        try fixture.serve(connection, failed: 1)
+        await app.refresh()
+        #expect(app.pollInterval == .seconds(3))
+    }
+
     @Test func healthyDriveUpdatesWhileAnotherDriveWaits() async throws {
         let slow = Connection.s3(name: "A slow")
         let fast = Connection.s3(name: "B fast")

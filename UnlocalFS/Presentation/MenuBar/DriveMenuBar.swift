@@ -25,7 +25,7 @@ import UnlocalFSPresentation
         field.delegate = self
         disconnect.target = self
         if let button = item.button {
-            let icon = MenuBarIconView(rootView: MenuBarIcon(model: model, button: button))
+            let icon = MenuBarIconView(rootView: MenuBarIcon(model: model, item: item))
             icon.frame = button.bounds
             icon.autoresizingMask = [.width, .height]
             button.addSubview(icon)

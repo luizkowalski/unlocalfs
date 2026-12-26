@@ -136,10 +136,7 @@ public actor MountService: DriveGateway {
             }
             status.bytesCached = snapshot.cache.bytesUsed
             status.isDownloading = snapshot.transfers.contains { !$0.isUpload }
-            let files = activeFiles(snapshot)
-            status.uploadSpeed = files.bytesPerSecond(.uploading)
-            status.downloadSpeed = files.bytesPerSecond(.downloading)
-            status.unsavedTraffic = recordTraffic(snapshot, for: connection)
+            recordTraffic(snapshot, for: connection, into: &status)
             status.finishedUploads = countFinishedUploads(snapshot, for: connection)
         } catch {
             if status.isMounted || running != .stopped {
@@ -169,12 +166,12 @@ public actor MountService: DriveGateway {
             let state: FileActivity.State = item.uploading ? .uploading : item.hasFailedAttempt ? .failed(nextAttempt: .now + item.expiry) : .queued
             let transfer = item.uploading ? snapshot.transfers.first { $0.isUpload && $0.name == item.name } : nil
             return FileActivity(
-                path: item.name, size: item.size, state: state, bytesTransferred: transfer?.bytes, bytesPerSecond: transfer?.speedAvg,
+                path: item.name, size: item.size, state: state, bytesTransferred: transfer?.bytes,
                 uploadError: item.hasFailedAttempt ? uploadErrors[item.name] : nil,
             )
         }
         let transferring = snapshot.transfers.filter { !$0.isUpload || !queuedPaths.contains($0.name) }.map {
-            FileActivity(path: $0.name, size: $0.size, state: $0.isUpload ? .uploading : .downloading, bytesTransferred: $0.bytes, bytesPerSecond: $0.speedAvg)
+            FileActivity(path: $0.name, size: $0.size, state: $0.isUpload ? .uploading : .downloading, bytesTransferred: $0.bytes)
         }
         return queued + transferring
     }

@@ -6,6 +6,49 @@ import UnlocalFSDomain
 import UnlocalFSTestSupport
 
 struct TrafficTests {
+    private let start = Date(timeIntervalSince1970: 1000)
+
+    @Test func folderTransfersShowSpeedEvenWhenNoFileIsStillMoving() throws {
+        var tracker = tracker()
+        #expect(try speeds(&tracker, reply(stats: counters(bytes: 0)), after: 0) == [0, 0])
+        let uploads = finished("folder/a.jpg", "folder/b.jpg", "folder/c.jpg")
+        #expect(try speeds(&tracker, reply(stats: counters(bytes: 3000), transferred: uploads), after: 3) == [1000, 0])
+        #expect(try speeds(&tracker, reply(stats: counters(bytes: 9000), transferred: uploads), after: 6) == [0, 2000])
+        #expect(try speeds(&tracker, reply(stats: counters(bytes: 9000), transferred: uploads), after: 9) == [0, 0])
+    }
+
+    @Test func overwrittenFileCountsAsAnUploadOnce() throws {
+        var tracker = tracker()
+        func overwriting(_ bytes: Int) -> String {
+            #"{"name":"a.jpg","size":1000,"bytes":\#(bytes),"srcFs":"/cache","dstFs":":s3:bucket"}"#
+        }
+        _ = try speeds(&tracker, reply(stats: counters(bytes: 0)), after: 0)
+        _ = try speeds(&tracker, reply(stats: counters(bytes: 1000), transferred: finished("a.jpg")), after: 3)
+        let writing = reply(stats: counters(bytes: 1600, transferring: overwriting(600)), transferred: finished("a.jpg"))
+        #expect(try speeds(&tracker, writing, after: 6) == [200, 0])
+
+        let again = finished("a.jpg").replacingOccurrences(of: "10:00:00Z", with: "10:00:15Z")
+        let finishing = reply(stats: counters(bytes: 2200, transferring: overwriting(1000)), transferred: again)
+        _ = try speeds(&tracker, finishing, after: 9)
+        _ = try speeds(&tracker, finishing, after: 12)
+        #expect(try tracker.uploads.read(snapshot(finishing)) == 2000)
+    }
+
+    @Test func uploadsThatLeaveTheFullFinishedListStillCountAsUploads() throws {
+        var tracker = tracker()
+        func names(_ range: Range<Int>) -> [String] { range.map { "folder/\($0).jpg" } }
+        _ = try speeds(&tracker, reply(stats: counters(bytes: 0)), after: 0)
+        let uploading = reply(stats: counters(bytes: 300_000), transferred: finished(names(200 ..< 300)))
+        #expect(try speeds(&tracker, uploading, after: 3) == [100_000, 0])
+
+        let download = #"{"name":"movie.mkv","size":90000,"bytes":60000,"srcFs":":s3:bucket"}"#
+        let both = reply(stats: counters(bytes: 660_000, transferring: download), transferred: finished(names(500 ..< 600)))
+        #expect(try speeds(&tracker, both, after: 6) == [100_000, 20000])
+
+        let last = reply(stats: counters(bytes: 663_000), transferred: finished(names(503 ..< 603)))
+        #expect(try speeds(&tracker, last, after: 9) == [1000, 0])
+    }
+
     @Test func networkTrafficStaysUnsavedUntilDisconnectSavesItForToday() async throws {
         try await withRclone(replying: reply(stats: busyStats(bytes: 12000))) { drives, connection, _, batch in
             let status = await drives.service.status(connection)
@@ -57,6 +100,19 @@ struct TrafficTests {
         }
     }
 
+    private func tracker() -> TrafficTracker {
+        TrafficTracker(uploads: UploadTally(process: RcloneProcess(pid: 42, startedAt: start)))
+    }
+
+    private func snapshot(_ batch: String) throws -> ControlSnapshot {
+        try JSONDecoder().decode(ControlSnapshot.self, from: Data(batch.utf8))
+    }
+
+    private func speeds(_ tracker: inout TrafficTracker, _ batch: String, after seconds: TimeInterval) throws -> [Double] {
+        _ = try tracker.read(snapshot(batch), at: start + seconds)
+        return [tracker.speeds.upload, tracker.speeds.download]
+    }
+
     private func busyStats(bytes: Int = 12000) -> String {
         """
         {"bytes":\(bytes),"serverSideCopyBytes":0,"serverSideMoveBytes":2000,"transferring":[
@@ -73,7 +129,9 @@ private func counters(bytes: Int, transferring: String = "") -> String {
     #"{"bytes":\#(bytes),"serverSideCopyBytes":0,"serverSideMoveBytes":0,"transferring":[\#(transferring)]}"#
 }
 
-private func finished(_ names: String...) -> String {
+private func finished(_ names: String...) -> String { finished(names) }
+
+private func finished(_ names: [String]) -> String {
     let transfers = names.map {
         #"{"name":"\#($0)","size":1000,"bytes":1000,"error":"","completed_at":"2026-10-19T10:00:00Z","srcFs":"/cache","dstFs":":s3:bucket"}"#
     }
