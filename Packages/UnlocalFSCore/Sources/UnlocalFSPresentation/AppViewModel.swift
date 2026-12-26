@@ -116,21 +116,6 @@ import UnlocalFSDomain
         return connections.first { $0.id == id }
     }
 
-    public var isConfirmingDelete: Bool {
-        get { deleting != nil }
-        set { if !newValue { deleting = nil } }
-    }
-
-    public var isShowingDisconnectFailure: Bool {
-        get { disconnectFailure != nil }
-        set { if !newValue { disconnectFailure = nil } }
-    }
-
-    public var isShowingUploadsBlockingDisconnect: Bool {
-        get { uploadsBlockingDisconnect != nil }
-        set { if !newValue { uploadsBlockingDisconnect = nil } }
-    }
-
     public func edit(_ connection: Connection) {
         editor = ConnectionDraft(connection: connection)
     }
