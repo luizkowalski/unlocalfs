@@ -22,7 +22,7 @@ Domain imports only Foundation: no UI, Security, subprocess, or filesystem code.
 - `ConnectionRepository` and `DriveGateway` are the integration contracts. View models call the repository to save the automatic connect preference and the gateway for status, test, refresh, and activity. A workflow with rules goes through a use case.
 - `ConnectionField` names the field of each validation issue, so the editor maps errors to inputs without string matching.
 - `TrafficMeter` turns rclone's byte counter into bytes per day. It ignores a stale reading from the same process and counts a new process from zero.
-- `SpeedMeter` turns the same readings into the current speed: the bytes moved since the previous status check. A check less than 1 second after the previous one keeps the speed. A gap of more than 10 seconds, such as sleep, starts again from zero.
+- `SpeedMeter` turns the same readings into the current speed: the average of about the last 2 seconds, or of the time since the previous status check if that is longer. The average hides the short gaps in which rclone reports no bytes. A check less than 1 second after the previous one keeps the speed. A gap of more than 10 seconds, such as sleep, starts again from zero.
 
 | Use case | Rule |
 | --- | --- |
@@ -122,4 +122,5 @@ The app target has no tests. So view models decide what the UI shows: which item
 ## Application
 
 - `AppDependencies.live()` builds the live objects. `AppDelegate` starts the status poll and handles network, sleep and wake, termination, and the Finder extension port.
+- Status passes run every 3 seconds, and every second while a drive transfers files, so the speeds feel live.
 - A status pass asks all drives at the same time, so a slow drive delays only itself. A drive operation discards pending results.

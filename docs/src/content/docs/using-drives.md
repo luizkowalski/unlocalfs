@@ -95,7 +95,7 @@ Files that you delete on a drive do not go to the Trash. On an S3 bucket with ve
 
 - The extension is off until you turn it on. Open **UnlocalFS → Settings** and click **Turn On…** next to **Finder Extension**. macOS opens the page where you turn on the UnlocalFS extension.
 - Badges show only while UnlocalFS runs.
-- A badge can be a few seconds old. After you save a file, it can show its old badge until UnlocalFS checks the drive again, which it does every 3 seconds. A file that Finder shows for the first time has the gray badge until UnlocalFS has checked it.
+- A badge can be a few seconds old. After you save a file, it can show its old badge until UnlocalFS checks the drive again, which it does every 3 seconds, or every second while files transfer. A file that Finder shows for the first time has the gray badge until UnlocalFS has checked it.
 
 ## Clean up unfinished uploads
 
@@ -135,7 +135,7 @@ To hide the menu-bar icon, turn off **Show in menu bar** in **UnlocalFS → Sett
 
 During transfers, the menu bar shows the total speed across all drives next to the filled drive icon. **↑** shows uploads and **↓** shows downloads. If both are active, you see both speeds side by side. Finder previews also count as downloads.
 
-UnlocalFS checks the speed every 3 seconds from the bytes transferred since the last check, so a folder of small files shows its speed too. The Speed graph uses the same values. Each speed disappears when it reaches zero. Files waiting to upload do not add to the speed.
+The speeds update every second while files move. UnlocalFS counts the bytes that moved, so a folder of small files shows its speed too. The Speed graph uses the same values. Each speed disappears when it reaches zero. Files waiting to upload do not add to the speed.
 
 To hide both speeds, turn off **Show transfer speeds in menu bar** in **UnlocalFS → Settings**. This setting is on by default.
 

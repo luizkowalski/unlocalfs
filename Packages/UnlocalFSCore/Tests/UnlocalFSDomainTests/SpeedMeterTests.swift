@@ -25,6 +25,15 @@ struct SpeedMeterTests {
         #expect((meter.upload, meter.download) == (0, 500_000))
     }
 
+    @Test mutating func checksEverySecondShowTheAverageOfTheLastTwoSeconds() {
+        meter.read(reading(network: 23000, uploaded: 14000, after: 4))
+        #expect((meter.upload, meter.download) == (4000, 0))
+        meter.read(reading(network: 23000, uploaded: 14000, after: 5))
+        #expect((meter.upload, meter.download) == (2000, 0))
+        meter.read(reading(network: 23000, uploaded: 14000, after: 6))
+        #expect((meter.upload, meter.download) == (0, 0))
+    }
+
     @Test mutating func anOlderReadingKeepsTheSpeed() {
         meter.read(reading(network: 15000, uploaded: 8000, after: 6))
         #expect((meter.upload, meter.download) == (2000, 1000))

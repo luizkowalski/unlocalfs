@@ -8,9 +8,13 @@ public extension AppViewModel {
         while !Task.isCancelled {
             await refresh()
             do {
-                try await Task.sleep(for: .seconds(3))
+                try await Task.sleep(for: pollInterval)
             } catch { return }
         }
+    }
+
+    internal var pollInterval: Duration {
+        statuses.values.contains(where: \.isTransferring) ? .seconds(1) : .seconds(3)
     }
 
     func refresh() async {
