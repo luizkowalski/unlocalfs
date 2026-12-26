@@ -23,7 +23,11 @@ struct MenuBarIcon: View {
             ForEach(speeds, id: \.direction) { speed in
                 HStack(spacing: 2) {
                     Image(systemName: speed.direction == .upload ? "arrow.up" : "arrow.down")
-                    Text("\(speed.bytesPerSecond.formatted(.size))/s").monospacedDigit()
+                    ZStack(alignment: .leading) {
+                        Self.speedText(Self.widestUsualSpeed).hidden()
+                        Self.speedText(speed.bytesPerSecond)
+                    }
+                    .monospacedDigit()
                 }
             }
         }
@@ -69,6 +73,12 @@ struct MenuBarIcon: View {
         case .uploading: String(localized: "Uploading")
         case .downloading: String(localized: "Downloading")
         }
+    }
+
+    private static let widestUsualSpeed: Int64 = 88_800_000
+
+    private static func speedText(_ bytesPerSecond: Int64) -> Text {
+        Text("\(bytesPerSecond.formatted(.size))/s")
     }
 
     private static func drive(_ symbol: String, badge: NSColor = .labelColor) -> NSImage {

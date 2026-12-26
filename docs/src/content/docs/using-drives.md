@@ -135,7 +135,7 @@ To hide the menu-bar icon, turn off **Show in menu bar** in **UnlocalFS → Sett
 
 During transfers, the menu bar shows the total speed across all drives next to the filled drive icon. **↑** shows uploads and **↓** shows downloads. If both are active, you see both speeds side by side. Finder previews also count as downloads.
 
-When you copy a folder, small files can finish between speed checks. UnlocalFS uses the bytes transferred since the last check to show their speed. Each speed disappears when it reaches zero. Files waiting to upload do not add to the speed.
+UnlocalFS checks the speed every 3 seconds from the bytes transferred since the last check, so a folder of small files shows its speed too. The Speed graph uses the same values. Each speed disappears when it reaches zero. Files waiting to upload do not add to the speed.
 
 To hide both speeds, turn off **Show transfer speeds in menu bar** in **UnlocalFS → Settings**. This setting is on by default.
 

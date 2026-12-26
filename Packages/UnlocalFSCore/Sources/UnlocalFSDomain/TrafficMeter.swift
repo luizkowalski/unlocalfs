@@ -63,15 +63,6 @@ public struct TrafficMeter: Sendable {
 
     public var unsaved: Traffic { latest.map(traffic) ?? Traffic() }
 
-    public func speeds(to reading: TrafficReading) -> (upload: Double, download: Double) {
-        guard let latest, latest.process == reading.process, reading.network > latest.network else { return (0, 0) }
-        let seconds = reading.date.timeIntervalSince(latest.date)
-        guard seconds > 0, seconds <= 10 else { return (0, 0) }
-        let bytes = reading.network - latest.network
-        let uploaded = min(bytes, max(0, reading.uploaded - latest.uploaded))
-        return (Double(uploaded) / seconds, Double(bytes - uploaded) / seconds)
-    }
-
     public mutating func read(_ reading: TrafficReading, calendar: Calendar) -> TrafficSave? {
         guard !isStale(reading) else { return nil }
         let previous = latest

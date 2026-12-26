@@ -11,10 +11,9 @@ public extension AppViewModel {
     var menuBarSpeeds: [MenuBarSpeed] {
         var upload = 0.0
         var download = 0.0
-        for (id, status) in statuses where status.isServing {
-            guard let latest = speeds[id]?.last else { continue }
-            upload += latest.upload > 0 ? latest.upload : status.intervalUploadSpeed
-            download += latest.download > 0 ? latest.download : status.intervalDownloadSpeed
+        for (id, status) in statuses where status.isServing && !busy.contains(id) {
+            upload += status.uploadSpeed
+            download += status.downloadSpeed
         }
         var rates: [MenuBarSpeed] = []
         if let rate = Int64(exactly: upload.rounded()), rate > 0 {

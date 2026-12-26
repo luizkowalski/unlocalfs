@@ -27,7 +27,7 @@ import UnlocalFSDomain
     }
 
     public func makeActivity() -> ActivityViewModel {
-        ActivityViewModel(drives: drives, isBusy: { [app] in app.busy.contains($0) }, recordSpeed: app.recordSpeed)
+        ActivityViewModel(drives: drives, isBusy: { [app] in app.busy.contains($0) })
     }
 
     public func makeTraffic() -> TrafficViewModel {

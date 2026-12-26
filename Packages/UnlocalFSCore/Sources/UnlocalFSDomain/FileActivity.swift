@@ -11,15 +11,13 @@ public struct FileActivity: Identifiable, Equatable, Sendable {
     public let size: Int64
     public let state: State
     public let bytesTransferred: Int64?
-    public let bytesPerSecond: Double?
     public let uploadError: String?
 
-    public init(path: String, size: Int64, state: State, bytesTransferred: Int64?, bytesPerSecond: Double? = nil, uploadError: String? = nil) {
+    public init(path: String, size: Int64, state: State, bytesTransferred: Int64?, uploadError: String? = nil) {
         self.path = path
         self.size = size
         self.state = state
         self.bytesTransferred = bytesTransferred
-        self.bytesPerSecond = bytesPerSecond
         self.uploadError = uploadError
     }
 
@@ -37,11 +35,5 @@ public struct FileActivity: Identifiable, Equatable, Sendable {
         case let .uploaded(date), let .downloaded(date): date
         case .queued, .uploading, .failed, .downloading: nil
         }
-    }
-}
-
-public extension Sequence<FileActivity> {
-    func bytesPerSecond(_ state: FileActivity.State) -> Double {
-        reduce(0) { $1.state == state ? $0 + ($1.bytesPerSecond ?? 0) : $0 }
     }
 }

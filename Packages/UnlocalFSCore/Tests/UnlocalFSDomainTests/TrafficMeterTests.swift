@@ -6,23 +6,6 @@ struct TrafficMeterTests {
     private let rclone = RcloneProcess(pid: 42, startedAt: Date(timeIntervalSince1970: 1000))
     private let noon = utc.date(from: DateComponents(year: 2026, month: 10, day: 19, hour: 12))!
 
-    @Test func speedsIncludeFilesThatFinishBetweenReadings() {
-        var meter = TrafficMeter(checkpoint: nil)
-        let start = reading(network: 10000, uploaded: 4000)
-        #expect(meter.speeds(to: start) == (0, 0))
-        _ = meter.read(start, calendar: utc)
-
-        let batch = reading(network: 19000, uploaded: 10000, at: noon + 3)
-        #expect(meter.speeds(to: batch) == (2000, 1000))
-        _ = meter.read(batch, calendar: utc)
-        #expect(meter.speeds(to: reading(network: 19000, uploaded: 10000, at: noon + 6)) == (0, 0))
-        #expect(meter.speeds(to: reading(network: 20000, uploaded: 12000, at: noon + 5)) == (500, 0))
-
-        let restarted = RcloneProcess(pid: 43, startedAt: noon + 4)
-        #expect(meter.speeds(to: reading(network: 30000, uploaded: 10000, process: restarted, at: noon + 6)) == (0, 0))
-        #expect(meter.speeds(to: reading(network: 30000, uploaded: 10000, at: noon + 120)) == (0, 0))
-    }
-
     @Test func firstReadingWithoutCheckpointCountsEverythingAndStartsTheHour() {
         var meter = TrafficMeter(checkpoint: nil)
         #expect(meter.read(reading(network: 10000, uploaded: 4000), calendar: utc) == nil)

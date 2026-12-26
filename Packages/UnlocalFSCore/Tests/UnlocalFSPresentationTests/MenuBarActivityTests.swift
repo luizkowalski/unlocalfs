@@ -28,34 +28,6 @@ import UnlocalFSTestSupport
         #expect(app.activity == .idle)
     }
 
-    @Test func menuBarUsesLiveActivityAndCountsEachDriveOnce() {
-        let app = fixture.app()
-        let drive = Connection.s3()
-        var status = MountStatus()
-        status.isRunning = true
-        status.uploadSpeed = 2000
-        status.downloadSpeed = 250
-        app.update(status, for: drive)
-        let download = FileActivity(path: "folder/photo.jpg", size: 1000, state: .downloading, bytesTransferred: 300, bytesPerSecond: 150)
-        app.recordSpeed(SpeedSample([download], at: .now), for: drive.id)
-        #expect(app.menuBarSpeeds == [.init(direction: .download, bytesPerSecond: 150)])
-
-        let queued = FileActivity(path: "folder/queued.jpg", size: 1000, state: .queued, bytesTransferred: nil)
-        app.recordSpeed(SpeedSample([queued], at: .now), for: drive.id)
-        #expect(app.menuBarSpeeds.isEmpty)
-
-        status.uploadSpeed = 0
-        status.downloadSpeed = 0
-        status.intervalUploadSpeed = 2000
-        app.update(status, for: drive)
-        app.recordSpeed(SpeedSample([download], at: .now), for: drive.id)
-        #expect(app.menuBarSpeeds == [.init(direction: .upload, bytesPerSecond: 2000), .init(direction: .download, bytesPerSecond: 150)])
-
-        status.intervalUploadSpeed = 0
-        app.update(status, for: drive)
-        #expect(app.menuBarSpeeds.isEmpty)
-    }
-
     @Test func menuBarTotalsOnlyCurrentTransfersInEachDirection() {
         let app = fixture.app()
         let photos = Connection.s3(name: "Photos")
@@ -84,6 +56,10 @@ import UnlocalFSTestSupport
         first.downloadSpeed = 5
         app.update(first, for: photos)
         #expect(app.menuBarSpeeds == [.init(direction: .download, bytesPerSecond: 5)])
+
+        app.busy.insert(photos.id)
+        #expect(app.menuBarSpeeds.isEmpty)
+        app.busy.remove(photos.id)
 
         first.downloadSpeed = 0
         app.update(first, for: photos)

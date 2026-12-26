@@ -21,7 +21,8 @@ Domain imports only Foundation: no UI, Security, subprocess, or filesystem code.
 
 - `ConnectionRepository` and `DriveGateway` are the integration contracts. View models call the repository to save the automatic connect preference and the gateway for status, test, refresh, and activity. A workflow with rules goes through a use case.
 - `ConnectionField` names the field of each validation issue, so the editor maps errors to inputs without string matching.
-- `TrafficMeter` turns rclone's byte counter into bytes per day. It ignores a stale reading from the same process and counts a new process from zero. It also calculates rates between readings from the same process up to 10 seconds apart, so a long pause or sleep does not produce a current speed.
+- `TrafficMeter` turns rclone's byte counter into bytes per day. It ignores a stale reading from the same process and counts a new process from zero.
+- `SpeedMeter` turns the same readings into the current speed: the bytes moved since the previous status check. A check less than 1 second after the previous one keeps the speed. A gap of more than 10 seconds, such as sleep, starts again from zero.
 
 | Use case | Rule |
 | --- | --- |
@@ -51,7 +52,7 @@ Domain imports only Foundation: no UI, Security, subprocess, or filesystem code.
 - One-off commands (connection test, share links) read the same remotes from `RCLONE_CONFIG_<NAME>_<OPTION>` variables, so no secret goes into an argument or a file.
 - `rcd` does not quit when Finder ejects the drive. A status read that finds no live mount tells rclone to quit.
 - Traffic counts rclone's bytes minus server-side copy and move bytes. `MountService` saves it before an eject, because rclone quits when the drive unmounts.
-- When a direction has no per-file rate, `MountService` uses the bytes transferred since the previous status check. This covers a folder of files that each finish between checks.
+- rclone lists only the last 100 finished transfers. When the list is full, `UploadTally` counts the bytes that no listed transfer explains as uploads, after it takes away the bytes of the downloads it can see. Without this, a copied folder of small files shows as a download.
 
 ### Google Cloud Storage
 
@@ -115,8 +116,8 @@ The app target has no tests. So view models decide what the UI shows: which item
 - `finderSnapshot` is derived from `statuses`, and its version is its hash. `finderMenu` and the use cases read the same `Connection.shareLinkRefusal` and `serverCopyRefusal`, so the menu never offers an action that the use case refuses.
 - The Settings view reads the Finder extension switch itself, because no rule depends on it.
 - The status shows rclone's last upload error only while uploads fail, because rclone never clears it.
-- The speed history keeps the newest sample of each second, because rclone updates `speedAvg` about once a second. It drops samples newer than the latest one, so a clock that moves back leaves no future points.
-- The menu bar totals the latest speed sample for each serving drive. For a direction with no per-file rate, it uses the interval rate from the last status check. A newer zero sample clears a previous per-file rate.
+- The speed history keeps the newest sample of each second, so extra status checks add no points. It drops samples newer than the latest one, so a clock that moves back leaves no future points.
+- The menu bar totals the speed of each serving drive from the same status values as the Speed graph. It skips a busy drive, because polling skips it too and its last speed would stay.
 
 ## Application
 

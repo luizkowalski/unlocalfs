@@ -58,33 +58,15 @@ struct ActivityTests {
         """, stats: """
         {\(rcloneCounters),"transferring":[
             {"name":"video.mov","size":1000,"bytes":100,"srcFs":":s3:bucket"},
-            {"name":"video.mov","size":1000,"bytes":600,"speedAvg":250000.5,"srcFs":"/cache","dstFs":":s3:bucket"}
+            {"name":"video.mov","size":1000,"bytes":600,"srcFs":"/cache","dstFs":":s3:bucket"}
         ]}
         """)
         #expect(activity.count == 2)
         let upload = try #require(activity.first { $0.state == .uploading })
         #expect(upload.bytesTransferred == 600)
-        #expect(upload.bytesPerSecond == 250_000.5)
         let download = try #require(activity.first { $0.state == .downloading })
         #expect(download.bytesTransferred == 100)
-        #expect(download.bytesPerSecond == nil)
         #expect(download.id != upload.id)
-    }
-
-    @Test func queuedUploadsHaveNoSpeedEvenWhenATransferHasTheirName() async throws {
-        let activity = try await fetchActivity(queue: """
-        {"queue":[{"name":"video.mov","id":1,"size":1000,"expiry":4,"tries":0,"delay":5,"uploading":false}]}
-        """, stats: """
-        {\(rcloneCounters),"transferring":[{"name":"video.mov","size":1000,"bytes":600,"speedAvg":250000,"srcFs":"/cache","dstFs":":s3:bucket"}]}
-        """)
-        #expect(activity.map(\.bytesPerSecond) == [nil])
-    }
-
-    @Test func downloadsReportTheirSpeed() async throws {
-        let activity = try await fetchActivity(queue: #"{"queue":[]}"#, stats: """
-        {\(rcloneCounters),"transferring":[{"name":"movie.mkv","size":5000,"bytes":100,"speedAvg":4096,"srcFs":":s3:bucket"}]}
-        """)
-        #expect(activity.map(\.bytesPerSecond) == [4096])
     }
 
     @Test func finishedTransfersShowOnceUnlessTheFileMovesAgain() async throws {
