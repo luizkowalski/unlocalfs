@@ -139,7 +139,7 @@ public actor MountService: DriveGateway {
             let files = activeFiles(snapshot)
             status.uploadSpeed = files.bytesPerSecond(.uploading)
             status.downloadSpeed = files.bytesPerSecond(.downloading)
-            status.unsavedTraffic = recordTraffic(snapshot, for: connection)
+            recordTraffic(snapshot, for: connection, into: &status)
             status.finishedUploads = countFinishedUploads(snapshot, for: connection)
         } catch {
             if status.isMounted || running != .stopped {

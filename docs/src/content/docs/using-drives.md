@@ -133,13 +133,13 @@ Press **Return** in the menu bar search field to open the first result in Finder
 
 To hide the menu-bar icon, turn off **Show in menu bar** in **UnlocalFS → Settings**. UnlocalFS then stays in the Dock after you close the window.
 
-The menu-bar icon:
+During transfers, the menu bar shows the total speed across all drives next to the filled drive icon. **↑** shows uploads and **↓** shows downloads. If both are active, you see both speeds side by side. Finder previews also count as downloads.
 
-- is filled while a drive is connected,
-- shows turning arrows while uploads are pending,
-- and shows a down arrow while files download.
+When you copy a folder, small files can finish between speed checks. UnlocalFS uses the bytes transferred since the last check to show their speed. Each speed disappears when it reaches zero. Files waiting to upload do not add to the speed.
 
-With Reduce Motion enabled, the upload arrows stay still. Finder previews also count as downloads.
+To hide both speeds, turn off **Show transfer speeds in menu bar** in **UnlocalFS → Settings**. This setting is on by default.
+
+When no speed is shown, the icon is filled while a drive is connected. It shows turning arrows for pending uploads or a down arrow for downloads. With Reduce Motion enabled, the upload arrows stay still.
 
 If a menu-bar disconnect is blocked by pending uploads or an eject failure, the main window opens to show its alert.
 

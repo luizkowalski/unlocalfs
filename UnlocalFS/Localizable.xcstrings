@@ -2095,6 +2095,17 @@
         }
       }
     },
+    "Show transfer speeds in menu bar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar velocidades de transferência na barra de menus"
+          }
+        }
+      }
+    },
     "Show Whole Period" : {
       "comment" : "Traffic page: clears the days picked on the chart",
       "extractionState" : "stale",

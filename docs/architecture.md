@@ -21,7 +21,7 @@ Domain imports only Foundation: no UI, Security, subprocess, or filesystem code.
 
 - `ConnectionRepository` and `DriveGateway` are the integration contracts. View models call the repository to save the automatic connect preference and the gateway for status, test, refresh, and activity. A workflow with rules goes through a use case.
 - `ConnectionField` names the field of each validation issue, so the editor maps errors to inputs without string matching.
-- `TrafficMeter` turns rclone's byte counter into bytes per day. It ignores a stale reading from the same process and counts a new process from zero.
+- `TrafficMeter` turns rclone's byte counter into bytes per day. It ignores a stale reading from the same process and counts a new process from zero. It also calculates rates between readings from the same process up to 10 seconds apart, so a long pause or sleep does not produce a current speed.
 
 | Use case | Rule |
 | --- | --- |
@@ -51,6 +51,7 @@ Domain imports only Foundation: no UI, Security, subprocess, or filesystem code.
 - One-off commands (connection test, share links) read the same remotes from `RCLONE_CONFIG_<NAME>_<OPTION>` variables, so no secret goes into an argument or a file.
 - `rcd` does not quit when Finder ejects the drive. A status read that finds no live mount tells rclone to quit.
 - Traffic counts rclone's bytes minus server-side copy and move bytes. `MountService` saves it before an eject, because rclone quits when the drive unmounts.
+- When a direction has no per-file rate, `MountService` uses the bytes transferred since the previous status check. This covers a folder of files that each finish between checks.
 
 ### Google Cloud Storage
 
@@ -115,6 +116,7 @@ The app target has no tests. So view models decide what the UI shows: which item
 - The Settings view reads the Finder extension switch itself, because no rule depends on it.
 - The status shows rclone's last upload error only while uploads fail, because rclone never clears it.
 - The speed history keeps the newest sample of each second, because rclone updates `speedAvg` about once a second. It drops samples newer than the latest one, so a clock that moves back leaves no future points.
+- The menu bar totals the latest speed sample for each serving drive. For a direction with no per-file rate, it uses the interval rate from the last status check. A newer zero sample clears a previous per-file rate.
 
 ## Application
 

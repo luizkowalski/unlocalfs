@@ -8,27 +8,44 @@ final class MenuBarIconView: NSHostingView<MenuBarIcon> {
 
 struct MenuBarIcon: View {
     let model: AppViewModel
-    weak var button: NSStatusBarButton?
+    weak var item: NSStatusItem?
+    @AppStorage(AppDelegate.showsMenuBarSpeedsKey) private var showsSpeeds = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var angle = 0.0
 
     private var activity: AppViewModel.Activity { model.activity }
 
     var body: some View {
-        Image(nsImage: image)
-            .onChange(of: activity, initial: true) { button?.setAccessibilityValue(accessibilityValue) }
-            .task(id: animatesUploads) {
-                guard animatesUploads else { return }
-                while !Task.isCancelled {
-                    do {
-                        try await Task.sleep(for: .milliseconds(125))
-                    } catch { return }
-                    angle -= 15
+        let speeds = showsSpeeds ? model.menuBarSpeeds : []
+        let animatesUploads = speeds.isEmpty && activity == .uploading && !reduceMotion
+        HStack(spacing: 6) {
+            Image(nsImage: speeds.isEmpty ? image : Self.drive("externaldrive.fill"))
+            ForEach(speeds, id: \.direction) { speed in
+                HStack(spacing: 2) {
+                    Image(systemName: speed.direction == .upload ? "arrow.up" : "arrow.down")
+                    Text("\(speed.bytesPerSecond.formatted(.size))/s").monospacedDigit()
                 }
             }
+        }
+        .fixedSize()
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            speeds.isEmpty ? NSStatusItem.squareLength : ceil(proxy.size.width) + 8
+        } action: { width in
+            item?.length = width
+        }
+        .onChange(of: accessibilityValue(speeds), initial: true) { _, value in
+            item?.button?.setAccessibilityValue(value)
+        }
+        .task(id: animatesUploads) {
+            guard animatesUploads else { return }
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: .milliseconds(125))
+                } catch { return }
+                angle -= 15
+            }
+        }
     }
-
-    private var animatesUploads: Bool { activity == .uploading && !reduceMotion }
 
     private var image: NSImage {
         switch activity {
@@ -39,8 +56,14 @@ struct MenuBarIcon: View {
         }
     }
 
-    private var accessibilityValue: String {
-        switch activity {
+    private func accessibilityValue(_ speeds: [MenuBarSpeed]) -> String {
+        if !speeds.isEmpty {
+            return speeds.map { speed in
+                let label = speed.direction == .upload ? String(localized: "Uploading") : String(localized: "Downloading")
+                return "\(label) \(speed.bytesPerSecond.formatted(.size))/s"
+            }.joined(separator: ", ")
+        }
+        return switch activity {
         case .idle: String(localized: "No drives connected")
         case .connected: String(localized: "Connected")
         case .uploading: String(localized: "Uploading")

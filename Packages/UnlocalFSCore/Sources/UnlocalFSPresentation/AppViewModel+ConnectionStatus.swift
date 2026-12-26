@@ -1,7 +1,31 @@
 import Foundation
 import UnlocalFSDomain
 
+public struct MenuBarSpeed: Equatable, Sendable {
+    public enum Direction: Sendable { case upload, download }
+    public let direction: Direction
+    public let bytesPerSecond: Int64
+}
+
 public extension AppViewModel {
+    var menuBarSpeeds: [MenuBarSpeed] {
+        var upload = 0.0
+        var download = 0.0
+        for (id, status) in statuses where status.isServing {
+            guard let latest = speeds[id]?.last else { continue }
+            upload += latest.upload > 0 ? latest.upload : status.intervalUploadSpeed
+            download += latest.download > 0 ? latest.download : status.intervalDownloadSpeed
+        }
+        var rates: [MenuBarSpeed] = []
+        if let rate = Int64(exactly: upload.rounded()), rate > 0 {
+            rates.append(MenuBarSpeed(direction: .upload, bytesPerSecond: rate))
+        }
+        if let rate = Int64(exactly: download.rounded()), rate > 0 {
+            rates.append(MenuBarSpeed(direction: .download, bytesPerSecond: rate))
+        }
+        return rates
+    }
+
     var activity: Activity {
         if statuses.values.contains(where: { $0.pendingUploads > 0 }) { return .uploading }
         if statuses.values.contains(where: \.isDownloading) { return .downloading }

@@ -6,6 +6,43 @@ import UnlocalFSDomain
 import UnlocalFSTestSupport
 
 struct TrafficTests {
+    @Test func folderTransfersShowSpeedEvenWhenNoFileIsStillMoving() throws {
+        let start = Date.now
+        let process = RcloneProcess(pid: 42, startedAt: start)
+        var tracker = TrafficTracker(meter: TrafficMeter(checkpoint: nil), uploads: UploadTally(process: process))
+        func status(_ batch: String, after seconds: TimeInterval) throws -> MountStatus {
+            let snapshot = try JSONDecoder().decode(ControlSnapshot.self, from: Data(batch.utf8))
+            var status = MountStatus()
+            _ = tracker.read(snapshot, at: start + seconds, into: &status)
+            return status
+        }
+
+        _ = try status(reply(stats: counters(bytes: 0)), after: 0)
+        let uploads = finished("folder/a.jpg", "folder/b.jpg", "folder/c.jpg")
+        let uploaded = try status(reply(stats: counters(bytes: 3000), transferred: uploads), after: 3)
+        #expect(uploaded.intervalUploadSpeed == 1000)
+        #expect(uploaded.intervalDownloadSpeed == 0)
+
+        let next = reply(stats: counters(bytes: 9000), transferred: uploads)
+        let downloaded = try status(next, after: 6)
+        #expect(downloaded.intervalUploadSpeed == 0)
+        #expect(downloaded.intervalDownloadSpeed == 2000)
+        let idle = try status(next, after: 9)
+        #expect(idle.intervalUploadSpeed == 0 && idle.intervalDownloadSpeed == 0)
+
+        let overwrite = #"{"name":"folder/a.jpg","size":1000,"bytes":600,"srcFs":"/cache","dstFs":":s3:bucket"}"#
+        let writing = try status(reply(stats: counters(bytes: 9600, transferring: overwrite), transferred: uploads), after: 12)
+        #expect(writing.intervalUploadSpeed == 200)
+        #expect(writing.intervalDownloadSpeed == 0)
+
+        let lastBytes = #"{"name":"folder/a.jpg","size":1000,"bytes":1000,"srcFs":"/cache","dstFs":":s3:bucket"}"#
+        let completed = finished("folder/a.jpg").replacingOccurrences(of: "10:00:00Z", with: "10:00:15Z")
+        let finishing = reply(stats: counters(bytes: 10000, transferring: lastBytes), transferred: completed)
+        _ = try status(finishing, after: 15)
+        _ = try status(finishing, after: 18)
+        #expect(tracker.meter.unsaved == Traffic(upload: 4000, download: 6000))
+    }
+
     @Test func networkTrafficStaysUnsavedUntilDisconnectSavesItForToday() async throws {
         try await withRclone(replying: reply(stats: busyStats(bytes: 12000))) { drives, connection, _, batch in
             let status = await drives.service.status(connection)
