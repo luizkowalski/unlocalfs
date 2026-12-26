@@ -9,13 +9,11 @@ import UnlocalFSDomain
     private let desktop: any DesktopServices
     private var announcedSnapshot: FinderSnapshot?
 
-    public init(
-        app: AppViewModel, drives: any DriveGateway, shareFiles: ShareFilesUseCase, duplicateFiles: DuplicateFilesUseCase, desktop: any DesktopServices,
-    ) {
+    public init(app: AppViewModel, repository: any ConnectionRepository, drives: any DriveGateway, desktop: any DesktopServices) {
         self.app = app
         self.drives = drives
-        self.shareFiles = shareFiles
-        self.duplicateFiles = duplicateFiles
+        shareFiles = ShareFilesUseCase(repository: repository, drives: drives)
+        duplicateFiles = DuplicateFilesUseCase(repository: repository, drives: drives)
         self.desktop = desktop
         app.onStatusChange = { [weak self] in self?.announceChange() }
     }

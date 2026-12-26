@@ -61,20 +61,15 @@ import UnlocalFSDomain
         initialConnections: Result<[Connection], any Error>,
         repository: any ConnectionRepository,
         drives: any DriveGateway,
-        deleteConnection: DeleteConnectionUseCase,
-        connectDrive: ConnectDriveUseCase,
-        signInAgain: SignInAgainUseCase,
-        exportConfig: ExportRcloneConfigUseCase,
-        quit: QuitUseCase,
         desktop: any DesktopServices,
     ) {
         self.repository = repository
         self.drives = drives
-        self.deleteConnection = deleteConnection
-        self.connectDrive = connectDrive
-        self.signInAgain = signInAgain
-        self.exportConfig = exportConfig
-        self.quit = quit
+        deleteConnection = DeleteConnectionUseCase(repository: repository, drives: drives)
+        connectDrive = ConnectDriveUseCase(repository: repository, drives: drives)
+        signInAgain = SignInAgainUseCase(repository: repository, drives: drives)
+        exportConfig = ExportRcloneConfigUseCase(repository: repository, drives: drives)
+        quit = QuitUseCase(drives: drives)
         self.desktop = desktop
         pinnedDriveIDs = desktop.pinnedDriveIDs
         opensAtLogin = desktop.opensAtLogin

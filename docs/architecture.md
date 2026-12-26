@@ -13,7 +13,7 @@ flowchart LR
     FinderLink --> Domain
 ```
 
-To add a workflow, put its rules in Domain and its integration in Infrastructure, and inject it from Application. Add a factory method for a new feature view model. Add an abstraction only at a real boundary. For tests, see [testing.md](testing.md).
+To add a workflow, put its rules in Domain and its integration in Infrastructure, and inject its repository or gateway from Application. The view model that runs a use case makes it from those. Add a factory method for a new feature view model. Add an abstraction only at a real boundary. For tests, see [testing.md](testing.md).
 
 ## Domain
 
