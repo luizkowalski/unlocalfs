@@ -179,3 +179,13 @@ import UnlocalFSDomain
         [connection.provider.rawValue, connection.endpoint, connection.region, connection.bucket, connection.folder, String(connection.encrypted)]
     }
 }
+
+public extension ConnectionField {
+    var isOnSettingsPane: Bool {
+        switch self {
+        case .encryptionPassword, .confirmation, .kmsKey: true
+        case .name, .endpoint, .bucket, .folder, .accessKey, .secretKey, .serviceAccountKey, .googleAccount,
+             .host, .port, .username, .remotePath, .password, .keyFile: false
+        }
+    }
+}

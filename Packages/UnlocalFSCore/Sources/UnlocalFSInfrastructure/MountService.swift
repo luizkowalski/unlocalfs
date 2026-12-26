@@ -43,7 +43,7 @@ public actor MountService: DriveGateway {
             }
             let unknownKey = error.localizedDescription.contains("knownhosts: key is unknown")
             let changedKey = error.localizedDescription.contains("knownhosts: key mismatch")
-            if connection.backend == .sftp, unknownKey || changedKey {
+            if connection.backend.usesHostKeys, unknownKey || changedKey {
                 throw try await serverTrust.challenge(connection.sftp, keyChanged: changedKey)
             }
             throw error
@@ -287,7 +287,7 @@ public actor MountService: DriveGateway {
     }
 
     func remote(for connection: Connection, preparedCredentials credentials: Credentials?) async throws -> RcloneRemote {
-        let knownHosts = connection.backend == .sftp ? try await serverTrust.file() : paths.knownHosts
+        let knownHosts = connection.backend.usesHostKeys ? try await serverTrust.file() : paths.knownHosts
         return try RcloneRemote(connection: connection, credentials: credentials, knownHosts: knownHosts, googleClient: googleClient)
     }
 

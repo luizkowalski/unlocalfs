@@ -201,7 +201,7 @@ struct ConnectionEditor: View {
 
     private func focusFirstInvalidField() {
         guard let field = viewModel.firstInvalidField else { return }
-        pane = [.encryptionPassword, .confirmation, .kmsKey].contains(field) ? .settings : .connection
+        pane = field.isOnSettingsPane ? .settings : .connection
         focus = field
     }
 }

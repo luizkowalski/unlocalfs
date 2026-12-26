@@ -23,6 +23,20 @@ public enum Backend: Sendable {
 
     public var supportsMultiThreadUploads: Bool { self == .sftp }
 
+    public var supportsParallelReads: Bool {
+        switch self {
+        case .s3Compatible, .gcs, .googleDrive: true
+        case .sftp: false
+        }
+    }
+
+    public var usesHostKeys: Bool {
+        switch self {
+        case .s3Compatible, .gcs, .googleDrive: false
+        case .sftp: true
+        }
+    }
+
     public var locksFolderAfterSave: Bool {
         switch self {
         case .s3Compatible, .gcs, .googleDrive: false
