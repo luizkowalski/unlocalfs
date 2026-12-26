@@ -17,7 +17,7 @@ import UnlocalFSDomain
     public internal(set) var isSearching = false
     public internal(set) var searchFocusRequest = 0
     public static let speedWindow: TimeInterval = 60
-    public internal(set) var statuses: [UUID: MountStatus] = [:] { didSet { announceFinderChange() } }
+    public internal(set) var statuses: [UUID: MountStatus] = [:] { didSet { onStatusChange() } }
     public internal(set) var speeds: [UUID: [SpeedSample]] = [:]
     public internal(set) var errors: [UUID: String] = [:]
     public internal(set) var busy: Set<UUID> = [] {
@@ -43,8 +43,6 @@ import UnlocalFSDomain
     private let deleteConnection: DeleteConnectionUseCase
     let connectDrive: ConnectDriveUseCase
     let signInAgain: SignInAgainUseCase
-    let shareFiles: ShareFilesUseCase
-    let duplicateFiles: DuplicateFilesUseCase
     private let exportConfig: ExportRcloneConfigUseCase
     let quit: QuitUseCase
     let desktop: any DesktopServices
@@ -56,7 +54,7 @@ import UnlocalFSDomain
     var uploadRuns: [UUID: UploadRun] = [:]
     var finishedUploadsSeen: [UUID: Int] = [:]
     var disconnectingAll = false
-    @ObservationIgnored var announcedFinderSnapshot: FinderSnapshot?
+    @ObservationIgnored var onStatusChange: () -> Void = {}
     @ObservationIgnored var statusCheckedAt: [UUID: Date] = [:]
 
     public init(
@@ -66,8 +64,6 @@ import UnlocalFSDomain
         deleteConnection: DeleteConnectionUseCase,
         connectDrive: ConnectDriveUseCase,
         signInAgain: SignInAgainUseCase,
-        shareFiles: ShareFilesUseCase,
-        duplicateFiles: DuplicateFilesUseCase,
         exportConfig: ExportRcloneConfigUseCase,
         quit: QuitUseCase,
         desktop: any DesktopServices,
@@ -77,8 +73,6 @@ import UnlocalFSDomain
         self.deleteConnection = deleteConnection
         self.connectDrive = connectDrive
         self.signInAgain = signInAgain
-        self.shareFiles = shareFiles
-        self.duplicateFiles = duplicateFiles
         self.exportConfig = exportConfig
         self.quit = quit
         self.desktop = desktop
