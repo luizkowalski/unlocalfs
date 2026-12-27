@@ -35,13 +35,12 @@ jobs:
         run: swiftlint lint --strict
 
   test:
-    runs-on: xcode-27
-    timeout-minutes: 10
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
-
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+        with:
+          persist-credentials: false
 
       - name: Cache rclone
         uses: actions/cache@v6
@@ -60,27 +59,40 @@ jobs:
           restore-keys: xcode-${{ github.job }}-
 
       - name: Test
-        working-directory: Packages/UnlocalFSCore
-        run: |
-          xcodebuild test \
-            -scheme UnlocalFSCore-Package \
-            -destination platform=macOS \
-            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
-            -clonedSourcePackagesDirPath "$GITHUB_WORKSPACE/.build/packages" \
-            COMPILATION_CACHE_ENABLE_CACHING=YES \
-            COMPILATION_CACHE_CAS_PATH="$GITHUB_WORKSPACE/.build/compilation-cache" \
-            COMPILATION_CACHE_LIMIT_SIZE=500M
+        id: xcode
+        uses: owngoal-dev/xcodebuild-linux-action-arm64@06cedbf79494d5093870bc0a1c5e0f9b0b9dceef
+        with:
+          toolchain-sha256: c04a30720cd197c880d288b67346fccc023b634e8106d0053c4f115c22db745d
+          toolchain-extras-asset: ""
+          command: |
+            set -e
+            cd /work/workspace/Packages/UnlocalFSCore
+            xcodebuild test \
+              -scheme UnlocalFSCore-Package \
+              -destination platform=macOS \
+              -resultBundlePath "/work/workspace/tests.xcresult" \
+              -clonedSourcePackagesDirPath "/work/workspace/.build/packages" \
+              COMPILATION_CACHE_ENABLE_CACHING=YES \
+              COMPILATION_CACHE_CAS_PATH="/work/workspace/.build/compilation-cache" \
+              COMPILATION_CACHE_LIMIT_SIZE=500M
+
+      - name: Unmount workspace
+        if: always() && steps.xcode.outputs.cleanup != ''
+        env:
+          CLEANUP: ${{ steps.xcode.outputs.cleanup }}
+        run: bash "$CLEANUP"
 
       - name: Upload test results
-        if: failure()
+        if: failure() && steps.xcode.outputs.root != ''
         uses: actions/upload-artifact@v7
         with:
           name: test-results
           if-no-files-found: ignore
           path: |
-            ${{ runner.temp }}/tests.xcresult
-            /tmp/uf-*/**/*.log
-            ~/Library/Logs/DiagnosticReports
+            tests.xcresult
+            ${{ steps.xcode.outputs.root }}/tmp/uf-*/**/*.log
+            ${{ steps.xcode.outputs.root }}/Users/*/Library/Logs/DiagnosticReports
+            ${{ steps.xcode.outputs.root }}/var/root/Library/Logs/DiagnosticReports
 
   build:
     runs-on: xcode-27
