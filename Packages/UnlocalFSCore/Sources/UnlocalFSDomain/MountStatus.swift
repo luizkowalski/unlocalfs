@@ -34,6 +34,8 @@ public struct MountStatus: Equatable, Sendable {
     public var uploadError: String?
     public var finishedUploads = FinishedUploads()
     public var needsSignIn = false
+    public var networkBytes: Int64 = 0
+    public var hasNetworkTransfer = false
     public var isDownloading = false
     public var uploadSpeed: Double = 0
     public var downloadSpeed: Double = 0
@@ -48,7 +50,7 @@ public struct MountStatus: Equatable, Sendable {
     public var needsReconnect: Bool { controlError != nil }
     public var isServing: Bool { isRunning && !needsReconnect }
     public var activeUploads: Int { uploads.values.count { $0 == .pending } }
-    public var isTransferring: Bool { activeUploads > 0 || isDownloading || uploadSpeed > 0 || downloadSpeed > 0 }
+    public var isTransferring: Bool { activeUploads > 0 || hasNetworkTransfer || isDownloading || uploadSpeed > 0 || downloadSpeed > 0 }
     public var uploadsSettled: Bool { isServing && pendingUploads == 0 && failedUploads == 0 }
 
     public func requireSafeDisconnect() throws {

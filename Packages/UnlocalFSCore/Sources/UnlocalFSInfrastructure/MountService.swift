@@ -129,6 +129,8 @@ public actor MountService: DriveGateway {
             }
             status.bytesCached = snapshot.cache.bytesUsed
             status.isDownloading = snapshot.transfers.contains { !$0.isUpload }
+            status.networkBytes = snapshot.allJobs.networkBytes
+            status.hasNetworkTransfer = snapshot.allJobs.transferring?.contains { !$0.isUpload || $0.isNetworkUpload } == true
             recordTraffic(snapshot, for: connection, into: &status)
             status.finishedUploads = countFinishedUploads(snapshot, for: connection)
         } catch {

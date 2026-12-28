@@ -7,6 +7,8 @@ Drives mount in `~/UnlocalFS`. Files you open are cached on your Mac, so apps ca
 
 The app shows pending uploads and will not disconnect a drive until they finish.
 
+While files upload or download, UnlocalFS keeps your Mac from sleeping automatically. The display can still turn off. To cover short gaps between files, UnlocalFS allows automatic sleep again 10 seconds after it last detects a transfer starting or making progress.
+
 Select a connected drive to see its activity.
 
 - When nothing is moving, the empty Activity table tells you that all changes are uploaded.

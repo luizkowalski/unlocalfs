@@ -122,5 +122,6 @@ The app target has no tests. So view models decide what the UI shows: which item
 ## Application
 
 - `AppDependencies.live()` builds the live objects. `AppDelegate` starts the status poll and handles network, sleep and wake, termination, and the Finder extension port.
+- After the first status pass, automatic connections and polling run concurrently. A transfer starting or an increase in network bytes across all rclone jobs renews one macOS idle sleep assertion. macOS releases it after 10 seconds without renewal.
 - Status passes run every 3 seconds, and every second while a drive transfers files, so the speeds feel live.
 - A status pass asks all drives at the same time, so a slow drive delays only itself. A drive operation discards pending results.

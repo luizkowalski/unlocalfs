@@ -5,6 +5,7 @@ import UnlocalFSDomain
     var pinnedDriveIDs: Set<UUID> { get nonmutating set }
     var opensAtLogin: Bool { get }
     var notifiesUploads: Bool { get }
+    func renewTransferSleepAssertion()
     func setOpensAtLogin(_ enabled: Bool) throws
     func mountLocation(_ connection: Connection) -> URL
     func openDrive(_ connection: Connection)

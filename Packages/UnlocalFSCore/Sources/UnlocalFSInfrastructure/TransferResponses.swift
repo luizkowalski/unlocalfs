@@ -96,7 +96,8 @@ struct ControlSnapshot: Decodable {
 
     private static func request(group: String?) -> String {
         let scope = group.map { #","group":"\#($0)""# } ?? ""
-        return #"{"inputs":[{"_path":"vfs/stats"},{"_path":"vfs/queue"},{"_path":"core/stats"\#(scope)},{"_path":"core/transferred"\#(scope)}]}"#
+        let allJobs = group == nil ? "" : #",{"_path":"core/stats"}"#
+        return #"{"inputs":[{"_path":"vfs/stats"},{"_path":"vfs/queue"},{"_path":"core/stats"\#(scope)},{"_path":"core/transferred"\#(scope)}\#(allJobs)]}"#
     }
 
     let cache: VFSStats.DiskCache
@@ -104,6 +105,7 @@ struct ControlSnapshot: Decodable {
     let transfers: [TransferStats.Transfer]
     let lastError: String?
     let networkBytes: Int64
+    let allJobs: TransferStats
     let finished: [FinishedTransfer]
 
     private enum CodingKeys: CodingKey { case results }
@@ -117,6 +119,7 @@ struct ControlSnapshot: Decodable {
         lastError = stats.lastError
         networkBytes = stats.networkBytes
         finished = try results.decode(BatchResult<FinishedTransfers>.self).value.transferred.sorted { $0.completedAt < $1.completedAt }
+        allJobs = (try? results.decode(BatchResult<TransferStats>.self).value) ?? stats
     }
 }
 
