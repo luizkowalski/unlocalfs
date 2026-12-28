@@ -10,6 +10,10 @@ import UserNotifications
 @MainActor struct MacOSDesktopServices: DesktopServices {
     let paths: AppPaths
     let versionsWindows: VersionsWindows
+    private let transferSleep = TransferSleepAssertion()
+
+    func renewTransferSleepAssertion() { transferSleep.renew() }
+
     var opensAtLogin: Bool { SMAppService.mainApp.status == .enabled }
     var notifiesUploads: Bool { UserDefaults.standard.object(forKey: AppDelegate.notifiesUploadsKey) as? Bool ?? true }
 

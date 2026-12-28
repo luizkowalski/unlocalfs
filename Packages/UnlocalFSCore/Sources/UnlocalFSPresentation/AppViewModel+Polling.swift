@@ -4,12 +4,12 @@ import UnlocalFSDomain
 public extension AppViewModel {
     func run() async {
         await refresh()
-        await connectAutomatically()
+        async let _ = connectAutomatically()
         while !Task.isCancelled {
-            await refresh()
             do {
                 try await Task.sleep(for: pollInterval)
             } catch { return }
+            await refresh()
         }
     }
 
@@ -72,7 +72,11 @@ public extension AppViewModel {
         }
         if status.uploadsSettled { notifiedFailures.remove(connection.id) }
         notifyFinishedUploads(status, for: connection)
-        if statuses[connection.id] != status { statuses[connection.id] = status }
+        let previous = statuses[connection.id]
+        let started = status.hasNetworkTransfer && previous?.hasNetworkTransfer != true
+        let progressed = previous.map { $0.isServing && status.networkBytes > $0.networkBytes } ?? false
+        if started || progressed { desktop.renewTransferSleepAssertion() }
+        if previous != status { statuses[connection.id] = status }
         if status.isServing {
             recordSpeed(SpeedSample(status, at: .now), for: connection.id)
         } else if !status.isRunning, speeds[connection.id] != nil {

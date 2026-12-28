@@ -22,6 +22,7 @@ struct ViewModelFixture {
             """
             case "$1" in
                 lsf)
+                    while [ -f '\(root.path)/hold-connection' ]; do sleep 0.1; done
                     if [ -f '\(root.path)/test-error' ]; then
                         cat '\(root.path)/test-error' >&2
                         exit 1
@@ -267,6 +268,9 @@ final class MemoryCredentialStorage: CredentialStorage {
     func nextNotification() async -> Notification {
         await withCheckedContinuation { notificationWaiters.append($0) }
     }
+
+    var preventsSleep = false
+    func renewTransferSleepAssertion() { preventsSleep = true }
 
     func announceFinderChange() { finderChanges += 1 }
 }
