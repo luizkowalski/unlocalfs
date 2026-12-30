@@ -11,7 +11,7 @@
   "dependencies": {
     "@astrojs/starlight": "^0.43.4",
     "@fontsource-variable/inter": "^6.0.1",
-    "astro": "^7.5.3"
+    "astro": "^7.5.5"
   },
   "overrides": {
     "postcss-selector-parser": "^7.2.1"
